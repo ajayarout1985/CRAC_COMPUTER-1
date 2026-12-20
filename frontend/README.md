@@ -11,10 +11,16 @@ npm start
 ```
 
 The development server proxies `/api` to `http://127.0.0.1:8000`. Open
-`http://localhost:4200/`; protected routes restore a session from the HttpOnly
+`http://localhost:4200/` for the public site. Public courses, institute
+details, enquiries and certificate verification use the versioned API.
+Protected management routes under `/app` restore a session from the HttpOnly
 refresh cookie. Browser access tokens remain in memory, and refresh/logout use
 the CSRF token returned by the API. Do not persist bearer tokens in
 `localStorage` or `sessionStorage`.
+
+The public catalogue intentionally shows an empty state until published course
+data exists. Do not add unverified course, contact, accreditation, testimonial
+or placement claims to the site.
 
 ## Code scaffolding
 

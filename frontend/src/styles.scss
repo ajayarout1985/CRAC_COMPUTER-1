@@ -1,3 +1,5 @@
+@use './app/public-site/public-pages.component' as public-pages;
+
 * {
   box-sizing: border-box;
 }
@@ -19,4 +21,8 @@ input {
 :focus-visible {
   outline: 3px solid #e8a43a;
   outline-offset: 3px;
+}
+
+cr-public-shell {
+  @include public-pages.styles;
 }

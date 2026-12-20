@@ -15,11 +15,28 @@ def test_initial_migration_can_upgrade_and_downgrade() -> None:
 
         command.upgrade(config, "head")
         table_names = inspect(connection).get_table_names()
-        assert {"alembic_version", "users", "refresh_sessions"} <= set(table_names)
+        assert {
+            "alembic_version",
+            "users",
+            "refresh_sessions",
+            "courses",
+            "course_modules",
+            "enquiries",
+            "certificates",
+            "public_rate_limits",
+        } <= set(table_names)
 
         command.downgrade(config, "base")
         assert connection.execute(text("SELECT version_num FROM alembic_version")).all() == []
-        assert {"users", "refresh_sessions"}.isdisjoint(
+        assert {
+            "users",
+            "refresh_sessions",
+            "courses",
+            "course_modules",
+            "enquiries",
+            "certificates",
+            "public_rate_limits",
+        }.isdisjoint(
             inspect(connection).get_table_names()
         )
 

@@ -34,9 +34,9 @@ class Settings(BaseSettings):
     public_asset_base_url: str = "http://localhost:8000/static"
     institute_name: str = "CRAC COMPUTER"
     institute_address: str = "Agarapada, Bhadrak – 756115, Odisha, India"
-    institute_phone: str = "+91-XXXX-XXXXXX"
-    institute_email: str = "contact@craccomputer.local"
-    institute_website: str = "http://localhost:8000"
+    institute_phone: str | None = None
+    institute_email: str | None = None
+    institute_website: str | None = None
     default_currency: str = "INR"
 
     @field_validator("algorithm")

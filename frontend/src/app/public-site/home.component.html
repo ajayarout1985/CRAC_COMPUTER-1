@@ -1,0 +1,122 @@
+<section class="hero">
+  <div class="page-width hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> CRAC COMPUTER · AGARAPADA</p>
+      <h1>Build your digital skills with <span>confidence.</span></h1>
+      <p class="hero-description">
+        Explore computer education and practical training from CRAC COMPUTER in Bhadrak, Odisha.
+      </p>
+      <div class="hero-actions">
+        <a class="button" routerLink="/courses"
+          >Explore courses <span aria-hidden="true">→</span></a
+        >
+        <a class="text-link" routerLink="/admissions">Ask about admissions</a>
+      </div>
+      <p class="location-note">
+        @if (institute; as details) {
+          {{ details.address }}
+        } @else {
+          Agarapada, Bhadrak – 756115, Odisha, India
+        }
+      </p>
+    </div>
+    <div class="hero-card" aria-label="Explore learning opportunities">
+      <div class="hero-card-icon" aria-hidden="true">✦</div>
+      <p class="eyebrow">YOUR NEXT STEP</p>
+      <h2>Start with what you want to learn.</h2>
+      <p>Browse published courses, review the details, and send an enquiry when you are ready.</p>
+      <a routerLink="/courses" class="card-arrow"
+        >Browse the course catalogue <span aria-hidden="true">↗</span></a
+      >
+    </div>
+  </div>
+</section>
+
+<section class="section page-width">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">LEARN WITH PURPOSE</p>
+      <h2>Find the right place to begin</h2>
+    </div>
+    <a class="text-link" routerLink="/about"
+      >About the institute <span aria-hidden="true">→</span></a
+    >
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card">
+      <span class="feature-number">01</span>
+      <h3>Explore courses</h3>
+      <p>See currently published course details, eligibility, duration and learning modules.</p>
+      <a routerLink="/courses">View courses <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="feature-card">
+      <span class="feature-number">02</span>
+      <h3>Ask a question</h3>
+      <p>Tell us what you are interested in and choose how you would prefer to be contacted.</p>
+      <a routerLink="/admissions">Send an enquiry <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="feature-card">
+      <span class="feature-number">03</span>
+      <h3>Verify a certificate</h3>
+      <p>Check an issued certificate using its private verification token.</p>
+      <a routerLink="/verify-certificate">Open verification <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+</section>
+
+<section class="section courses-section">
+  <div class="page-width">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">COURSE CATALOGUE</p>
+        <h2>Published learning options</h2>
+      </div>
+      <a class="text-link" routerLink="/courses"
+        >See all courses <span aria-hidden="true">→</span></a
+      >
+    </div>
+    @if (coursesLoading) {
+      <p class="state-message" role="status">Loading published courses…</p>
+    } @else if (coursesUnavailable) {
+      <p class="state-message state-error" role="alert">
+        Courses are temporarily unavailable. Please try again later.
+      </p>
+    } @else if (courses.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">⌁</span>
+        <h3>Course information is being prepared</h3>
+        <p>
+          There are no published courses to display yet. Please check back later or send an enquiry.
+        </p>
+        <a class="button button-outline" routerLink="/admissions">Make an enquiry</a>
+      </div>
+    } @else {
+      <div class="course-grid">
+        @for (course of courses; track course.id) {
+          <article class="course-card">
+            <p class="course-category">{{ course.category }}</p>
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.short_description }}</p>
+            <div class="course-meta">
+              <span>{{ course.duration }}</span>
+              <span>{{ course.mode | titlecase }}</span>
+            </div>
+            <a [routerLink]="['/courses', course.slug]" class="card-arrow">
+              Course details <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="closing-cta page-width">
+  <div>
+    <p class="eyebrow">HAVE A QUESTION?</p>
+    <h2>Let’s talk about what you want to learn.</h2>
+  </div>
+  <a class="button button-light" routerLink="/admissions"
+    >Send an enquiry <span aria-hidden="true">→</span></a
+  >
+</section>

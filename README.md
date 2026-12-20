@@ -25,11 +25,16 @@ This starter package contains the specification and folder scaffold. It is not y
 
 The FastAPI backend uses Pydantic Settings, SQLAlchemy 2, and Alembic. Follow
 the setup, migration, run, and test instructions in [backend/README.md](backend/README.md).
-The initial Alembic revision is an empty baseline; domain tables will be
-introduced in later phases. SQLite is the local/test default, while production
-configuration requires PostgreSQL.
+The migrations include authentication sessions and the initial public course,
+enquiry, certificate verification and rate-limit tables. SQLite is the
+local/test default, while production configuration requires PostgreSQL.
 
 Phase 3 adds server-side role checks, Argon2id passwords, short-lived JWT
 access tokens, rotating HttpOnly refresh cookies, and a one-time super-admin
 bootstrap command. See [backend/README.md](backend/README.md) for security and
 authentication setup details.
+
+The public Angular site includes institute information, API-managed courses,
+admissions enquiries, certificate verification, contact, privacy and terms
+pages. Official contact details, course content and legal policies must be
+configured or reviewed by the institute before production.

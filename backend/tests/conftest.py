@@ -12,6 +12,11 @@ from app.main import create_app
 
 
 @pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
+
+
+@pytest.fixture
 def auth_context() -> Iterator[tuple[FastAPI, sessionmaker]]:
     engine = create_engine(
         "sqlite://",

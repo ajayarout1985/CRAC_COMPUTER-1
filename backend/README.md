@@ -23,8 +23,9 @@ alembic upgrade head
 alembic downgrade -1
 ```
 
-The initial revision is an empty baseline. The next revision adds user accounts
-and rotating refresh sessions. Migrations use the SQLAlchemy metadata in
+The revisions establish the baseline, add user accounts and rotating refresh
+sessions, then add public course, enquiry, certificate-verification, and
+rate-limit tables. Migrations use the SQLAlchemy metadata in
 `app.core.dependencies.Base`.
 
 ## Authentication
@@ -56,6 +57,26 @@ token as a bearer token, and send the CSRF token in `X-CSRF-Token` for refresh
 and logout. The HttpOnly cookies and CSRF bootstrap endpoint support separate
 frontend/API hosts on the same site. Configure `CORS_ORIGINS` explicitly and
 use HTTPS in production.
+
+## Public website API
+
+- `GET /api/v1/public/institute` returns configured institute identity and
+  address. Phone, email and website remain unset until official details are
+  supplied.
+- `GET /api/v1/public/courses` and
+  `GET /api/v1/public/courses/{slug}` return published, active courses only.
+  The catalogue is empty until courses are created and published.
+- `POST /api/v1/public/enquiries` validates and stores enquiries with explicit
+  consent. It allows five requests per client IP per hour.
+- `POST /api/v1/public/certificate-verification` accepts a verification token
+  and returns only approved minimal fields for issued certificates. It allows
+  30 requests per client IP per minute; verification tokens are stored as
+  SHA-256 hashes.
+
+Rate-limit keys are HMACed with `SECRET_KEY`. Do not trust proxy-supplied
+client IP headers unless the deployment proxy is explicitly configured.
+The website's privacy and terms pages are clearly marked drafts and must be
+reviewed with the institute before production.
 
 ## Run and test
 
