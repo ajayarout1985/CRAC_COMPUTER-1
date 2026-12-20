@@ -4,13 +4,17 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
+Start the FastAPI backend on port 8000, then run:
 
 ```bash
-ng serve
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The development server proxies `/api` to `http://127.0.0.1:8000`. Open
+`http://localhost:4200/`; protected routes restore a session from the HttpOnly
+refresh cookie. Browser access tokens remain in memory, and refresh/logout use
+the CSRF token returned by the API. Do not persist bearer tokens in
+`localStorage` or `sessionStorage`.
 
 ## Code scaffolding
 

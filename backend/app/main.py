@@ -1,6 +1,7 @@
 """CRAC COMPUTER — FastAPI application factory."""
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.v1 import router as v1_router
@@ -22,6 +23,17 @@ def create_app() -> FastAPI:
         openapi_url="/api/v1/openapi.json",
     )
     register_error_handlers(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            origin.strip()
+            for origin in settings.cors_origins.split(",")
+            if origin.strip()
+        ],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+    )
     app.include_router(v1_router, prefix="/api")
 
     @app.get("/", include_in_schema=False)

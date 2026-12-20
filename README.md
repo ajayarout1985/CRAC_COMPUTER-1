@@ -28,3 +28,8 @@ the setup, migration, run, and test instructions in [backend/README.md](backend/
 The initial Alembic revision is an empty baseline; domain tables will be
 introduced in later phases. SQLite is the local/test default, while production
 configuration requires PostgreSQL.
+
+Phase 3 adds server-side role checks, Argon2id passwords, short-lived JWT
+access tokens, rotating HttpOnly refresh cookies, and a one-time super-admin
+bootstrap command. See [backend/README.md](backend/README.md) for security and
+authentication setup details.

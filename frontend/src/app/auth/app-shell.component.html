@@ -1,0 +1,28 @@
+<header class="topbar">
+  <a class="brand" routerLink="/app">CRAC COMPUTER</a>
+  @if (user$ | async; as user) {
+    <div class="account">
+      <span>{{ user.email }} <span class="role">{{ user.role }}</span></span>
+      <button type="button" class="sign-out" (click)="logout()">Sign out</button>
+    </div>
+  }
+</header>
+
+<div class="layout">
+  <nav aria-label="Application navigation">
+    <a routerLink="/app" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      Overview
+    </a>
+    @if (user$ | async; as user) {
+      @if (canManageUsers(user.role)) {
+        <a routerLink="/app/users" routerLinkActive="active">User accounts</a>
+      }
+    }
+  </nav>
+  <main>
+    @if (logoutError) {
+      <p class="logout-error" role="alert">{{ logoutError }}</p>
+    }
+    <router-outlet />
+  </main>
+</div>

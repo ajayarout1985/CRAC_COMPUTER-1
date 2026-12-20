@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.topbar {
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  color: #fff;
+  background: #142d4e;
+}
+
+.brand {
+  color: inherit;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.role {
+  margin-left: 0.35rem;
+  color: #d7e5f5;
+  text-transform: capitalize;
+}
+
+.sign-out {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #d5e0ed;
+  border-radius: 0.4rem;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-height: calc(100dvh - 4.25rem);
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 0.75rem;
+  border-right: 1px solid #dce4ef;
+  background: #fff;
+}
+
+nav a {
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  color: #33435b;
+  text-decoration: none;
+}
+
+nav a.active {
+  color: #174f87;
+  background: #eaf2fa;
+  font-weight: 700;
+}
+
+main {
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.logout-error {
+  color: #a32626;
+}
+
+@media (max-width: 640px) {
+  .account {
+    gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  nav {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid #dce4ef;
+  }
+}

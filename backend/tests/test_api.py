@@ -10,11 +10,6 @@ from app.core import dependencies
 from app.main import create_app
 
 
-@pytest.fixture
-def anyio_backend() -> str:
-    return "asyncio"
-
-
 @pytest.mark.anyio
 async def test_health_and_version_endpoints(monkeypatch) -> None:
     test_engine = create_engine("sqlite://")

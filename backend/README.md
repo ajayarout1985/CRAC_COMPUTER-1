@@ -23,9 +23,39 @@ alembic upgrade head
 alembic downgrade -1
 ```
 
-The initial revision is intentionally an empty baseline: domain tables are
-introduced alongside their models in later phases. The migration environment
-uses the SQLAlchemy metadata in `app.core.dependencies.Base`.
+The initial revision is an empty baseline. The next revision adds user accounts
+and rotating refresh sessions. Migrations use the SQLAlchemy metadata in
+`app.core.dependencies.Base`.
+
+## Authentication
+
+- `POST /api/v1/auth/login` returns a short-lived bearer access token and sets
+  HttpOnly refresh and CSRF cookies.
+- `GET /api/v1/auth/csrf` provides the CSRF token needed to restore a browser
+  session after a page reload.
+- `POST /api/v1/auth/refresh` rotates the refresh token. It requires the
+  matching `crac_csrf` cookie and `X-CSRF-Token` header.
+- `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, and
+  `POST /api/v1/auth/password-change` provide session and account operations.
+- `GET/POST /api/v1/auth/users` and
+  `PATCH /api/v1/auth/users/{user_id}/active` are super-admin-only.
+- Access tokens are not stored in the database; refresh tokens are stored only
+  as SHA-256 hashes. Passwords are hashed with Argon2id.
+
+Create the first super-admin on the server after applying migrations:
+
+```powershell
+python -m app.cli bootstrap-admin
+```
+
+The command prompts for the email and password without accepting passwords as
+command-line arguments. It refuses to run once any account exists.
+
+Browser clients should keep access and CSRF tokens in memory, send the access
+token as a bearer token, and send the CSRF token in `X-CSRF-Token` for refresh
+and logout. The HttpOnly cookies and CSRF bootstrap endpoint support separate
+frontend/API hosts on the same site. Configure `CORS_ORIGINS` explicitly and
+use HTTPS in production.
 
 ## Run and test
 

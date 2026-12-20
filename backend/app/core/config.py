@@ -3,7 +3,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./crac_computer.db"
     secret_key: SecretStr = SecretStr("development-only-not-for-production")
     algorithm: str = "HS256"
-    jwt_access_token_minutes: int = Field(default=30, gt=0)
+    jwt_access_token_minutes: int = Field(default=15, gt=0)
     jwt_refresh_token_days: int = Field(default=7, gt=0)
     cors_origins: str = "http://localhost:4200,http://127.0.0.1:4200"
     frontend_base_url: str = "http://localhost:4200"
@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     institute_website: str = "http://localhost:8000"
     default_currency: str = "INR"
 
+    @field_validator("algorithm")
+    @classmethod
+    def require_supported_jwt_algorithm(cls, value: str) -> str:
+        if value != "HS256":
+            raise ValueError("Only HS256 JWT signing is supported.")
+        return value
+
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":
         if self.app_env.lower() == "production":
@@ -48,6 +55,8 @@ class Settings(BaseSettings):
                 raise ValueError("Production SECRET_KEY must contain at least 32 characters")
             if scheme != "postgresql":
                 raise ValueError("Production DATABASE_URL must use PostgreSQL")
+            if "*" in self.cors_origins:
+                raise ValueError("Production CORS_ORIGINS must not contain a wildcard")
         return self
 
 
