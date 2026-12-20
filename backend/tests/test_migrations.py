@@ -1,0 +1,22 @@
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine, inspect, text
+
+
+def test_initial_migration_can_upgrade_and_downgrade() -> None:
+    backend_dir = Path(__file__).resolve().parents[1]
+    config = Config(str(backend_dir / "alembic.ini"))
+    engine = create_engine("sqlite:///:memory:")
+
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+
+        command.upgrade(config, "head")
+        assert "alembic_version" in inspect(connection).get_table_names()
+
+        command.downgrade(config, "base")
+        assert connection.execute(text("SELECT version_num FROM alembic_version")).all() == []
+
+    engine.dispose()

@@ -20,3 +20,11 @@ Institute website and management platform starter specification.
 4. Complete one phase at a time and verify tests/builds before proceeding.
 
 This starter package contains the specification and folder scaffold. It is not yet a deployed or production-ready application.
+
+## Backend foundation
+
+The FastAPI backend uses Pydantic Settings, SQLAlchemy 2, and Alembic. Follow
+the setup, migration, run, and test instructions in [backend/README.md](backend/README.md).
+The initial Alembic revision is an empty baseline; domain tables will be
+introduced in later phases. SQLite is the local/test default, while production
+configuration requires PostgreSQL.

@@ -1,12 +1,18 @@
-"""CRAC COMPUTER — FastAPI Application Factory"""
+"""CRAC COMPUTER — FastAPI application factory."""
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
+from app.api.v1 import router as v1_router
+from app.api.v1.system import health_check
 from app.core.config import settings
-from app.core.dependencies import Base, SessionLocal
+from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging
+from app.core.dependencies import database_is_healthy
 
 
 def create_app() -> FastAPI:
+    configure_logging(settings.log_level)
     app = FastAPI(
         title="CRAC COMPUTER API",
         version="0.1.0",
@@ -15,20 +21,29 @@ def create_app() -> FastAPI:
         redoc_url="/api/v1/redoc",
         openapi_url="/api/v1/openapi.json",
     )
+    register_error_handlers(app)
+    app.include_router(v1_router, prefix="/api")
 
     @app.get("/", include_in_schema=False)
-    async def root():
+    async def root() -> dict[str, str]:
         return {"message": "CRAC COMPUTER API", "version": "0.1.0"}
 
     @app.get("/health", include_in_schema=False)
-    async def health():
-        from app.core.dependencies import db_health
-        return db_health()
+    def legacy_health() -> JSONResponse:
+        healthy = database_is_healthy()
+        return JSONResponse(
+            status_code=200 if healthy else 503,
+            content={
+                "status": "ok" if healthy else "error",
+                "message": (
+                    "Database connection healthy"
+                    if healthy
+                    else "Database connection unavailable"
+                ),
+            },
+        )
 
     return app
 
 
-# Provide a way to get a DB session for startup
-def get_db():
-    """Get a sync DB session."""
-    return SessionLocal()
+app = create_app()

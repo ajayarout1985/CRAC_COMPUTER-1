@@ -1,9 +1,8 @@
-"""CRAC COMPUTER — API v1 Routes Package Initialization"""
+"""CRAC COMPUTER — API v1 routes."""
 
 from fastapi import APIRouter
 
-# Create the v1 router. For Phase 1 we keep it empty; sub-modules will be added in later phases.
 router = APIRouter(prefix="/v1", tags=["v1"])
+from app.api.v1.system import router as system_router
 
-# NOTE: Sub‑module routers (auth, public, etc.) are not imported yet.
-# They will be added as the project progresses.
+router.include_router(system_router)

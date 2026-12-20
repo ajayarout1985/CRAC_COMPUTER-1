@@ -1,96 +1,58 @@
-"""CRAC COMPUTER — Application Configuration"""
+"""Validated application settings loaded from environment variables and .env."""
 
 from pathlib import Path
-from pydantic_settings import BaseSettings
-from pydantic import Field
+from urllib.parse import urlsplit
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables and .env file."""
+    """Application settings with safe development defaults."""
 
-    # Application
-    app_env: str = Field(default="development", env="APP_ENV")
-    log_level: str = Field(default="INFO", env="LOG_LEVEL")
-
-    # Server
-    api_host: str = Field(default="127.0.0.1", env="API_HOST")
-    api_port: int = Field(default=8000, env="API_PORT")
-
-    # Database
-    database_url: str = Field(
-        default="postgresql://crac_user:crac_pass@localhost:5432/crac_computer",
-        env="DATABASE_URL",
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
     )
 
-    # Security
-    secret_key: str = Field(
-        default="change-this-to-a-secret-key",
-        env="SECRET_KEY",
-    )
-    algorithm: str = Field(default="HS256", env="ALGORITHM")
-    jwt_access_token_minutes: int = Field(default=30, env="JWT_ACCESS_TOKEN_MINUTES")
-    jwt_refresh_token_days: int = Field(default=7, env="JWT_REFRESH_TOKEN_DAYS")
+    app_env: str = "development"
+    log_level: str = "INFO"
+    api_host: str = "127.0.0.1"
+    api_port: int = Field(default=8000, gt=0, le=65535)
+    database_url: str = "sqlite:///./crac_computer.db"
+    secret_key: SecretStr = SecretStr("development-only-not-for-production")
+    algorithm: str = "HS256"
+    jwt_access_token_minutes: int = Field(default=30, gt=0)
+    jwt_refresh_token_days: int = Field(default=7, gt=0)
+    cors_origins: str = "http://localhost:4200,http://127.0.0.1:4200"
+    frontend_base_url: str = "http://localhost:4200"
+    storage_root: Path = Path("./static")
+    public_asset_base_url: str = "http://localhost:8000/static"
+    institute_name: str = "CRAC COMPUTER"
+    institute_address: str = "Agarapada, Bhadrak – 756115, Odisha, India"
+    institute_phone: str = "+91-XXXX-XXXXXX"
+    institute_email: str = "contact@craccomputer.local"
+    institute_website: str = "http://localhost:8000"
+    default_currency: str = "INR"
 
-    # CORS — comma-separated list of allowed origins
-    cors_origins: str = Field(
-        default="http://localhost:4200,http://127.0.0.1:4200",
-        env="CORS_ORIGINS",
-    )
-
-    # Frontend base URL (for API redirects, password reset, etc.)
-    frontend_base_url: str = Field(
-        default="http://localhost:4200", env="FRONTEND_BASE_URL"
-    )
-
-    # Storage
-    storage_root: Path = Field(
-        default=Path("./static"),
-        env="STORAGE_ROOT",
-    )
-    public_asset_base_url: str = Field(
-        default="http://localhost:8000/static",
-        env="PUBLIC_ASSET_BASE_URL",
-    )
-
-    # Institute configuration
-    institute_name: str = Field(
-        default="CRAC COMPUTER", env="INSTITUTE_NAME"
-    )
-    institute_address: str = Field(
-        default="Agarapada, Bhadrak – 756115, Odisha, India",
-        env="INSTITUTE_ADDRESS",
-    )
-    institute_phone: str = Field(
-        default="+91-XXXX-XXXXXX", env="INSTITUTE_PHONE"
-    )
-    institute_email: str = Field(
-        default="contact@craccomputer.local", env="INSTITUTE_EMAIL"
-    )
-    institute_website: str = Field(
-        default="http://localhost:8000", env="INSTITUTE_WEBSITE"
-    )
-
-    # Currency
-    default_currency: str = Field(default="INR", env="DEFAULT_CURRENCY")
-
-    class Config:
-        """Pydantic Settings configuration."""
-
-        # Read from .env file and environment variables
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    @model_validator(mode="after")
+    def validate_production_settings(self) -> "Settings":
+        if self.app_env.lower() == "production":
+            secret = self.secret_key.get_secret_value()
+            scheme = urlsplit(self.database_url).scheme.split("+", maxsplit=1)[0]
+            if len(secret) < 32 or secret == "development-only-not-for-production":
+                raise ValueError("Production SECRET_KEY must contain at least 32 characters")
+            if scheme != "postgresql":
+                raise ValueError("Production DATABASE_URL must use PostgreSQL")
+        return self
 
 
-# Singleton instance
 settings = Settings()
 
-# Convenience aliases
-API_V1_PREFIX = "/api/v1"
-STORAGE_ROOT_PATH = settings.storage_root
-PUBLIC_ASSET_BASE_URL = settings.public_asset_base_url
-DEFAULT_CURRENCY = settings.default_currency
-
-# Convenience aliases
 API_V1_PREFIX = "/api/v1"
 STORAGE_ROOT_PATH = settings.storage_root
 PUBLIC_ASSET_BASE_URL = settings.public_asset_base_url

@@ -1,38 +1,35 @@
-"""CRAC COMPUTER — Core Dependencies and Database Session"""
+"""SQLAlchemy engine, declarative base, and request-scoped sessions."""
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
-from typing import Generator
+import logging
+from collections.abc import Generator
+
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import settings
 
-# Create engine from DATABASE_URL (SQLite for local, PostgreSQL for prod)
-# SQLite: use `sqlite:///` prefix; for async support add `?asyncio`
-# Important: SQLite with check_same_thread=False allows multi-threaded access
-engine_kwargs = {}
+logger = logging.getLogger(__name__)
+
+engine_options: dict[str, object] = {"pool_pre_ping": True}
 if settings.database_url.startswith("sqlite"):
-    engine_kwargs["connect_args"] = {"check_same_thread": False}
+    engine_options["connect_args"] = {"check_same_thread": False}
 
-sync_engine = create_engine(
-    settings.database_url,
-    echo=False,
-    **engine_kwargs,
-)
-
-# Session factory
+sync_engine = create_engine(settings.database_url, **engine_options)
 SessionLocal = sessionmaker(
     bind=sync_engine,
+    class_=Session,
     autoflush=False,
-    autocommit=False,
+    expire_on_commit=False,
 )
 
-# Base model class
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    """Base class for SQLAlchemy models and Alembic metadata."""
 
 
-# Dependency to get DB session (sync generator for FastAPI Depends)
-def get_db() -> Generator:
-    """Yield a sync DB session, ensuring it's closed after use."""
+def get_db() -> Generator[Session, None, None]:
+    """Yield a request-scoped session and always close it."""
     db = SessionLocal()
     try:
         yield db
@@ -40,12 +37,12 @@ def get_db() -> Generator:
         db.close()
 
 
-# Health check query
-def db_health() -> dict:
-    """Return DB health status."""
+def database_is_healthy() -> bool:
+    """Check database connectivity without returning internal error details."""
     try:
-        with sync_engine.connect() as conn:
-            conn.exec_driver_sql("SELECT 1")
-        return {"status": "ok", "message": "Database connection healthy"}
-    except Exception as e:
-        return {"status": "error", "message": str(e)}
+        with sync_engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        logger.exception("Database health check failed")
+        return False
+    return True
