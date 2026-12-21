@@ -9,17 +9,21 @@ from app.models.public import (
     InstituteSetting,
     PublicRateLimit,
 )
+from app.models.student import BatchStudent, Batch, StudentProfile, TeacherProfile
 from app.models.user import RefreshSession, Role, User
 
 __all__ = [
-    "Certificate",
     "AuditLog",
+    "BatchStudent",
+    "Batch",
+    "Certificate",
     "Course",
     "CourseModule",
     "Enquiry",
     "InstituteSetting",
     "PublicRateLimit",
-    "RefreshSession",
     "Role",
+    "StudentProfile",
+    "TeacherProfile",
     "User",
 ]
