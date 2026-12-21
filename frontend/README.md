@@ -18,6 +18,11 @@ refresh cookie. Browser access tokens remain in memory, and refresh/logout use
 the CSRF token returned by the API. Do not persist bearer tokens in
 `localStorage` or `sessionStorage`.
 
+The management overview, institute settings, and audit-log views use the
+versioned API. Metrics are role-scoped and reflect persisted records only.
+Only super administrators can change institute profile settings; admins can
+view them and review audit records.
+
 The public catalogue intentionally shows an empty state until published course
 data exists. Do not add unverified course, contact, accreditation, testimonial
 or placement claims to the site.

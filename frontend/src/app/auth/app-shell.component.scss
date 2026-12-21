@@ -14,6 +14,12 @@
   background: #142d4e;
 }
 
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
 .brand {
   color: inherit;
   font-weight: 750;
@@ -28,10 +34,21 @@
   font-size: 0.9rem;
 }
 
+.account-details {
+  display: grid;
+  gap: .15rem;
+  text-align: right;
+}
+
+.account-details strong {
+  font-size: .88rem;
+  font-weight: 600;
+}
+
 .role {
-  margin-left: 0.35rem;
   color: #d7e5f5;
   text-transform: capitalize;
+  font-size: .78rem;
 }
 
 .sign-out {
@@ -59,6 +76,18 @@ nav {
   background: #fff;
 }
 
+.nav-caption {
+  margin: .25rem .75rem .35rem;
+  color: #74839a;
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.secondary-caption {
+  margin-top: 1.4rem;
+}
+
 nav a {
   padding: 0.75rem;
   border-radius: 0.4rem;
@@ -77,23 +106,78 @@ main {
   padding: clamp(1rem, 4vw, 2.5rem);
 }
 
+.menu-toggle {
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: .55rem;
+  border: 1px solid #71839a;
+  border-radius: .4rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  height: 2px;
+  margin: 3px 0;
+  background: #fff;
+}
+
 .logout-error {
   color: #a32626;
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    min-height: 4rem;
+    padding: .6rem .85rem;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .brand {
+    font-size: .9rem;
+  }
+
   .account {
     gap: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
+  }
+
+  .account-details strong {
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .layout {
     grid-template-columns: 1fr;
+    position: relative;
   }
 
   nav {
-    flex-direction: row;
+    display: none;
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    left: 0;
+    padding: .75rem;
     border-right: 0;
     border-bottom: 1px solid #dce4ef;
+    box-shadow: 0 8px 18px #17314b14;
   }
+
+  nav.open {
+    display: flex;
+  }
+
+  .nav-caption {
+    margin-top: .35rem;
+  }
+
+  .secondary-caption { margin-top: .8rem; }
 }

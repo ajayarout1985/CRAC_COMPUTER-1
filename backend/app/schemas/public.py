@@ -12,6 +12,7 @@ class InstitutePublic(BaseModel):
     address: str
     phone: str | None
     email: str | None
+    website: str | None = None
 
 
 class CourseModulePublic(BaseModel):

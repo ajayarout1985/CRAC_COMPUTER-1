@@ -16,9 +16,22 @@ export class AppShellComponent {
 
   readonly user$ = this.auth.user$;
   logoutError = '';
+  navigationOpen = false;
 
   canManageUsers(role: UserRole): boolean {
     return role === 'super_admin';
+  }
+
+  canViewAdminTools(role: UserRole): boolean {
+    return role === 'super_admin' || role === 'admin';
+  }
+
+  roleLabel(role: UserRole): string {
+    return role.replace('_', ' ');
+  }
+
+  closeNavigation(): void {
+    this.navigationOpen = false;
   }
 
   logout(): void {

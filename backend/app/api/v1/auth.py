@@ -21,6 +21,7 @@ from app.core.security import (
     verify_csrf_token,
     verify_password_or_dummy,
 )
+from app.models.public import AuditLog
 from app.models.user import RefreshSession, Role, User
 from app.schemas.auth import (
     CsrfResponse,
@@ -331,6 +332,16 @@ def create_user(
     )
     db.add(user)
     try:
+        db.flush()
+        db.add(
+            AuditLog(
+                actor_id=_.id,
+                action="user.account.created",
+                entity_type="user",
+                entity_id=user.id,
+                summary=f"Account created with role {body.role.value}",
+            )
+        )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -353,6 +364,15 @@ def set_user_active(
         raise HTTPException(status_code=409, detail="You cannot deactivate your own account.")
 
     user.is_active = body.is_active
+    db.add(
+        AuditLog(
+            actor_id=actor.id,
+            action="user.account.activated" if body.is_active else "user.account.deactivated",
+            entity_type="user",
+            entity_id=user.id,
+            summary="Account activated" if body.is_active else "Account deactivated",
+        )
+    )
     if not body.is_active:
         db.execute(
             update(RefreshSession)

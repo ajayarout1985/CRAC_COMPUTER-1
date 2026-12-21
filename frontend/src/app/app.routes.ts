@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './auth/auth.guards';
 import { AppShellComponent } from './auth/app-shell.component';
+import { AuditLogComponent } from './auth/audit-log.component';
 import { DashboardComponent } from './auth/dashboard.component';
 import { ForbiddenComponent } from './auth/forbidden.component';
+import { InstituteSettingsComponent } from './auth/institute-settings.component';
 import { LoginComponent } from './auth/login.component';
 import { UserManagementComponent } from './auth/user-management.component';
 import { AboutComponent } from './public-site/about.component';
@@ -42,6 +44,18 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: DashboardComponent },
+      {
+        path: 'settings',
+        component: InstituteSettingsComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'audit',
+        component: AuditLogComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin'] },
+      },
       {
         path: 'users',
         component: UserManagementComponent,

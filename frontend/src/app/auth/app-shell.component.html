@@ -1,21 +1,41 @@
 <header class="topbar">
-  <a class="brand" routerLink="/app">CRAC COMPUTER</a>
+  <div class="brand-wrap">
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Toggle application navigation"
+      [attr.aria-expanded]="navigationOpen"
+      (click)="navigationOpen = !navigationOpen"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <a class="brand" routerLink="/app" (click)="closeNavigation()">CRAC COMPUTER</a>
+  </div>
   @if (user$ | async; as user) {
     <div class="account">
-      <span>{{ user.email }} <span class="role">{{ user.role }}</span></span>
+      <span class="account-details">
+        <strong>{{ user.email }}</strong>
+        <span class="role">{{ roleLabel(user.role) }}</span>
+      </span>
       <button type="button" class="sign-out" (click)="logout()">Sign out</button>
     </div>
   }
 </header>
 
 <div class="layout">
-  <nav aria-label="Application navigation">
-    <a routerLink="/app" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+  <nav aria-label="Application navigation" [class.open]="navigationOpen">
+    <p class="nav-caption">WORKSPACE</p>
+    <a routerLink="/app" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeNavigation()">
       Overview
     </a>
     @if (user$ | async; as user) {
       @if (canManageUsers(user.role)) {
-        <a routerLink="/app/users" routerLinkActive="active">User accounts</a>
+        <a routerLink="/app/users" routerLinkActive="active" (click)="closeNavigation()">User accounts</a>
+      }
+      @if (canViewAdminTools(user.role)) {
+        <p class="nav-caption secondary-caption">ADMINISTRATION</p>
+        <a routerLink="/app/settings" routerLinkActive="active" (click)="closeNavigation()">Institute settings</a>
+        <a routerLink="/app/audit" routerLinkActive="active" (click)="closeNavigation()">Audit log</a>
       }
     }
   </nav>

@@ -24,8 +24,8 @@ alembic downgrade -1
 ```
 
 The revisions establish the baseline, add user accounts and rotating refresh
-sessions, then add public course, enquiry, certificate-verification, and
-rate-limit tables. Migrations use the SQLAlchemy metadata in
+sessions, public course, enquiry, certificate-verification, and rate-limit
+tables, then institute settings and audit records. Migrations use the SQLAlchemy metadata in
 `app.core.dependencies.Base`.
 
 ## Authentication
@@ -77,6 +77,26 @@ Rate-limit keys are HMACed with `SECRET_KEY`. Do not trust proxy-supplied
 client IP headers unless the deployment proxy is explicitly configured.
 The website's privacy and terms pages are clearly marked drafts and must be
 reviewed with the institute before production.
+
+## Management API
+
+- `GET /api/v1/dashboard/summary?date_from=YYYY-MM-DD&date_to=YYYY-MM-DD`
+  returns role-scoped aggregates derived from existing courses, enquiries,
+  certificates, and accounts. Date bounds default to the current month through
+  today and cannot span more than 366 days. Unsupported student, attendance,
+  batch, or financial metrics are not reported until those records exist.
+- `GET /api/v1/settings/institute` is available to admins and super admins.
+  `PUT` is restricted to super admins and persists the official institute
+  name, address, phone, email, and website; the public institute endpoint reads
+  the saved profile when configured.
+- `GET /api/v1/audit` is available to admins and super admins. Institute
+  profile updates and account creation/activation changes are recorded without
+  storing passwords, tokens, or account email addresses in audit summaries.
+
+Dashboard role scope: administrators see course, enquiry, certificate, and
+active-account counts; accountants see enquiry counts; teachers and students
+see only the published-course count. Recent activity excludes personal enquiry
+details and is limited to the caller's permitted activity.
 
 ## Run and test
 

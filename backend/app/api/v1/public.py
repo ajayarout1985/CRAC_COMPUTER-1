@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.config import settings
 from app.core.dependencies import get_db
 from app.core.public_rate_limit import enforce_public_rate_limit
-from app.models.public import Certificate, Course, Enquiry
+from app.models.public import Certificate, Course, Enquiry, InstituteSetting
 from app.schemas.public import (
     CertificateVerificationRequest,
     CertificateVerificationResult,
@@ -38,12 +38,22 @@ def _published_course_query():
 
 
 @router.get("/institute", response_model=InstitutePublic)
-def get_institute_information() -> InstitutePublic:
+def get_institute_information(db: DbSession) -> InstitutePublic:
+    institute = db.get(InstituteSetting, 1)
+    if institute is not None:
+        return InstitutePublic(
+            name=institute.name,
+            address=institute.address,
+            phone=institute.phone,
+            email=institute.email,
+            website=institute.website,
+        )
     return InstitutePublic(
         name=settings.institute_name,
         address=settings.institute_address,
         phone=settings.institute_phone or None,
         email=settings.institute_email or None,
+        website=settings.institute_website or None,
     )
 
 

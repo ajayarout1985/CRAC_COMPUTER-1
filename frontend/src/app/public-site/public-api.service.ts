@@ -7,6 +7,7 @@ export interface InstitutePublic {
   address: string;
   phone: string | null;
   email: string | null;
+  website?: string | null;
 }
 
 export interface CourseModulePublic {

@@ -68,6 +68,7 @@ async def test_public_institute_and_catalogue_use_configured_and_published_data(
         "address": "Agarapada, Bhadrak – 756115, Odisha, India",
         "phone": None,
         "email": None,
+        "website": None,
     }
     assert catalogue_response.status_code == 200
     assert [course["slug"] for course in catalogue_response.json()] == ["published"]
