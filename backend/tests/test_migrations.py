@@ -24,6 +24,11 @@ def test_initial_migration_can_upgrade_and_downgrade() -> None:
             "enquiries",
             "certificates",
             "public_rate_limits",
+            "student_profiles",
+            "teacher_profiles",
+            "staff_profiles",
+            "batches",
+            "batch_students",
         } <= set(table_names)
 
         command.downgrade(config, "base")

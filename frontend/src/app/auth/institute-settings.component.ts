@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -104,6 +104,7 @@ export class InstituteSettingsComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly management = inject(ManagementService);
   private readonly auth = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(160)]],
@@ -133,10 +134,12 @@ export class InstituteSettingsComponent implements OnInit {
       next: (settings) => {
         this.setForm(settings);
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loadError = 'Check your connection and try again.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -163,10 +166,12 @@ export class InstituteSettingsComponent implements OnInit {
           this.setForm(settings);
           this.successMessage = 'Institute settings saved.';
           this.saving = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.saveError = 'Settings were not saved. Check your connection and try again.';
           this.saving = false;
+          this.cdr.markForCheck();
         },
       });
   }

@@ -26,6 +26,14 @@ export class AppShellComponent {
     return role === 'super_admin' || role === 'admin';
   }
 
+  canViewAcademics(role: UserRole): boolean {
+    return role === 'super_admin' || role === 'admin' || role === 'accountant' || role === 'teacher';
+  }
+
+  hasPersonalProfile(role: UserRole): boolean {
+    return role === 'student' || role === 'teacher';
+  }
+
   roleLabel(role: UserRole): string {
     return role.replace('_', ' ');
   }

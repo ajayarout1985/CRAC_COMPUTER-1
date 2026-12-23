@@ -2,15 +2,27 @@
 
 from fastapi import APIRouter
 
-router = APIRouter(prefix="/v1", tags=["v1"])
+from app.api.v1.academics import (
+    batches_router,
+    courses_router,
+    enrolments_router,
+    staff_router,
+    students_router,
+    teachers_router,
+)
 from app.api.v1.auth import router as auth_router
 from app.api.v1.management import router as management_router
 from app.api.v1.public import router as public_router
-from app.api.v1.student import router as student_router
 from app.api.v1.system import router as system_router
 
+router = APIRouter(prefix="/v1", tags=["v1"])
 router.include_router(auth_router)
 router.include_router(management_router)
-router.include_router(student_router)
+router.include_router(courses_router)
+router.include_router(batches_router)
+router.include_router(students_router)
+router.include_router(enrolments_router)
+router.include_router(teachers_router)
+router.include_router(staff_router)
 router.include_router(public_router)
 router.include_router(system_router)

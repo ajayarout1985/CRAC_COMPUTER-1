@@ -17,7 +17,6 @@ import { HomeComponent } from './public-site/home.component';
 import { InternshipsComponent } from './public-site/internships.component';
 import { PrivacyComponent } from './public-site/privacy.component';
 import { PublicShellComponent } from './public-site/public-shell.component';
-import { StudentManagementComponent } from './auth/student-management.component';
 import { TermsComponent } from './public-site/terms.component';
 
 export const routes: Routes = [
@@ -46,6 +45,55 @@ export const routes: Routes = [
     children: [
       { path: '', component: DashboardComponent },
       {
+        path: 'courses',
+        loadComponent: () =>
+          import('./academics/courses.component').then((m) => m.CoursesManageComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'accountant', 'teacher'] },
+      },
+      {
+        path: 'batches',
+        loadComponent: () =>
+          import('./academics/batches.component').then((m) => m.BatchesManageComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'accountant', 'teacher'] },
+      },
+      {
+        path: 'students',
+        loadComponent: () =>
+          import('./academics/students.component').then((m) => m.StudentsManageComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'accountant', 'teacher'] },
+      },
+      {
+        path: 'students/:id',
+        loadComponent: () =>
+          import('./academics/student-profile.component').then((m) => m.StudentProfileComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'accountant', 'teacher'] },
+      },
+      {
+        path: 'teachers',
+        loadComponent: () =>
+          import('./academics/teachers.component').then((m) => m.TeachersManageComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'staff',
+        loadComponent: () =>
+          import('./academics/staff.component').then((m) => m.StaffManageComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'my-profile',
+        loadComponent: () =>
+          import('./academics/my-profile.component').then((m) => m.MyProfileComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['student', 'teacher'] },
+      },
+      {
         path: 'settings',
         component: InstituteSettingsComponent,
         canActivate: [roleGuard],
@@ -62,12 +110,6 @@ export const routes: Routes = [
         component: UserManagementComponent,
         canActivate: [roleGuard],
         data: { roles: ['super_admin'] },
-      },
-      {
-        path: 'students',
-        component: StudentManagementComponent,
-        canActivate: [roleGuard],
-        data: { roles: ['super_admin', 'admin'] },
       },
     ],
   },

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { AuditLogEntry, ManagementService } from './management.service';
 
 @Component({
@@ -21,7 +21,7 @@ import { AuditLogEntry, ManagementService } from './management.service';
         </div>
       } @else if (entries.length === 0) {
         <div class="state empty">
-          <strong>No audit events yet.</strong>
+          <strong>No data found.</strong>
           <p>Changes recorded by the management application will appear here.</p>
         </div>
       } @else {
@@ -71,6 +71,7 @@ import { AuditLogEntry, ManagementService } from './management.service';
 })
 export class AuditLogComponent implements OnInit {
   private readonly management = inject(ManagementService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   entries: AuditLogEntry[] = [];
   loading = true;
@@ -87,10 +88,12 @@ export class AuditLogComponent implements OnInit {
       next: (entries) => {
         this.entries = entries;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Check your connection and try again.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

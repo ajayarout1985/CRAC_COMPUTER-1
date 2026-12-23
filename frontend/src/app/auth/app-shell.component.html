@@ -29,11 +29,22 @@
       Overview
     </a>
     @if (user$ | async; as user) {
-      @if (canManageUsers(user.role)) {
-        <a routerLink="/app/users" routerLinkActive="active" (click)="closeNavigation()">User accounts</a>
+      @if (hasPersonalProfile(user.role)) {
+        <a routerLink="/app/my-profile" routerLinkActive="active" (click)="closeNavigation()">My profile</a>
+      }
+      @if (canViewAcademics(user.role)) {
+        <p class="nav-caption secondary-caption">ACADEMICS</p>
+        <a routerLink="/app/courses" routerLinkActive="active" (click)="closeNavigation()">Courses</a>
+        <a routerLink="/app/batches" routerLinkActive="active" (click)="closeNavigation()">Batches</a>
+        <a routerLink="/app/students" routerLinkActive="active" (click)="closeNavigation()">Students</a>
       }
       @if (canViewAdminTools(user.role)) {
-        <p class="nav-caption secondary-caption">ADMINISTRATION</p>
+        <p class="nav-caption secondary-caption">DIRECTORY &amp; ADMIN</p>
+        <a routerLink="/app/teachers" routerLinkActive="active" (click)="closeNavigation()">Teachers</a>
+        <a routerLink="/app/staff" routerLinkActive="active" (click)="closeNavigation()">Staff</a>
+        @if (canManageUsers(user.role)) {
+          <a routerLink="/app/users" routerLinkActive="active" (click)="closeNavigation()">User accounts</a>
+        }
         <a routerLink="/app/settings" routerLinkActive="active" (click)="closeNavigation()">Institute settings</a>
         <a routerLink="/app/audit" routerLinkActive="active" (click)="closeNavigation()">Audit log</a>
       }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { AuthService } from './auth.service';
 import { AuthUser } from './auth.types';
 
@@ -15,7 +15,7 @@ import { AuthUser } from './auth.types';
       } @else if (errorMessage) {
         <p role="alert" class="error">{{ errorMessage }}</p>
       } @else if (users.length === 0) {
-        <p>No accounts found.</p>
+        <p><strong>No data found.</strong> No accounts found.</p>
       } @else {
         <div class="table-wrap">
           <table>
@@ -48,6 +48,7 @@ import { AuthUser } from './auth.types';
 })
 export class UserManagementComponent implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   users: AuthUser[] = [];
   loading = true;
@@ -58,10 +59,12 @@ export class UserManagementComponent implements OnInit {
       next: (users) => {
         this.users = users;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Unable to load user accounts.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }

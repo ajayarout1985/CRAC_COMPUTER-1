@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { AuthService } from './auth.service';
 import { DashboardSummary, ManagementService } from './management.service';
 
@@ -131,6 +131,7 @@ import { DashboardSummary, ManagementService } from './management.service';
 export class DashboardComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly management = inject(ManagementService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   summary: DashboardSummary | null = null;
   loading = true;
@@ -173,10 +174,12 @@ export class DashboardComponent implements OnInit {
       next: (summary) => {
         this.summary = summary;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Check your connection and try again.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
