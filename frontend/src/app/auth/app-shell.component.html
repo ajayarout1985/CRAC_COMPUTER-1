@@ -49,6 +49,7 @@
       @if (canAccessFinance(user.role)) {
         <p class="nav-caption secondary-caption">FINANCE</p>
         <a routerLink="/app/fees" routerLinkActive="active" (click)="closeNavigation()">Fees &amp; payments</a>
+        <a routerLink="/app/reports" routerLinkActive="active" (click)="closeNavigation()">Reports &amp; exports</a>
       }
       @if (canViewAdminTools(user.role)) {
         <p class="nav-caption secondary-caption">DIRECTORY &amp; ADMIN</p>

@@ -17,10 +17,11 @@ from app.api.v1.finance import (
     fees_router,
     payments_router,
     receipts_router,
-    reports_router,
+    reports_router as finance_reports_router,
 )
 from app.api.v1.management import router as management_router
 from app.api.v1.public import router as public_router
+from app.api.v1.reports import router as reports_router
 from app.api.v1.system import router as system_router
 
 router = APIRouter(prefix="/v1", tags=["v1"])
@@ -35,6 +36,7 @@ router.include_router(staff_router)
 router.include_router(fees_router)
 router.include_router(payments_router)
 router.include_router(receipts_router)
+router.include_router(finance_reports_router)
 router.include_router(reports_router)
 router.include_router(attendance_router)
 router.include_router(assessments_router)

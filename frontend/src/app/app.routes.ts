@@ -142,6 +142,13 @@ export const routes: Routes = [
         data: { roles: ['super_admin', 'admin', 'accountant'] },
       },
       {
+        path: 'reports',
+        loadComponent: () =>
+          import('./reports/reports.component').then((m) => m.ReportsComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'accountant'] },
+      },
+      {
         path: 'settings',
         component: InstituteSettingsComponent,
         canActivate: [roleGuard],
