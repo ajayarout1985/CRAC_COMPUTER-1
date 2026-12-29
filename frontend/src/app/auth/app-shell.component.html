@@ -35,6 +35,7 @@
       @if (isStudent(user.role)) {
         <a routerLink="/app/my-fees" routerLinkActive="active" (click)="closeNavigation()">My fees</a>
         <a routerLink="/app/my-attendance" routerLinkActive="active" (click)="closeNavigation()">My attendance</a>
+        <a routerLink="/app/my-certificates" routerLinkActive="active" (click)="closeNavigation()">My certificates</a>
       }
       @if (canViewAcademics(user.role)) {
         <p class="nav-caption secondary-caption">ACADEMICS</p>
@@ -51,6 +52,7 @@
       }
       @if (canViewAdminTools(user.role)) {
         <p class="nav-caption secondary-caption">DIRECTORY &amp; ADMIN</p>
+        <a routerLink="/app/certificates" routerLinkActive="active" (click)="closeNavigation()">Certificates</a>
         <a routerLink="/app/teachers" routerLinkActive="active" (click)="closeNavigation()">Teachers</a>
         <a routerLink="/app/staff" routerLinkActive="active" (click)="closeNavigation()">Staff</a>
         @if (canManageUsers(user.role)) {

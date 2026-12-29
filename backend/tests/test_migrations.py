@@ -41,6 +41,7 @@ def test_initial_migration_can_upgrade_and_downgrade() -> None:
             "attendance_records",
             "assessments",
             "assessment_results",
+            "certificate_templates",
         } <= set(table_names)
 
         command.downgrade(config, "base")

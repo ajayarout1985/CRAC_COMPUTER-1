@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { CertificateVerificationResult, PublicApiService } from './public-api.service';
 import { PageMetaService } from './page-meta.service';
 
@@ -10,6 +11,7 @@ import { PageMetaService } from './page-meta.service';
 })
 export class CertificateVerificationComponent implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly route = inject(ActivatedRoute);
   private readonly api = inject(PublicApiService);
   private readonly pageMeta = inject(PageMetaService);
   private readonly changeDetector = inject(ChangeDetectorRef);
@@ -30,6 +32,11 @@ export class CertificateVerificationComponent implements OnInit {
       'Certificate verification',
       'Verify an issued CRAC COMPUTER certificate using its private verification token.',
     );
+    const token = this.route.snapshot.queryParamMap.get('token')?.trim() ?? '';
+    if (token.length >= 32 && token.length <= 128) {
+      this.form.controls.verification_token.setValue(token);
+      this.submit();
+    }
   }
 
   submit(): void {

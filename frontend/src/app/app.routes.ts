@@ -108,6 +108,24 @@ export const routes: Routes = [
         data: { roles: ['student'] },
       },
       {
+        path: 'my-certificates',
+        loadComponent: () =>
+          import('./certificates/my-certificates.component').then(
+            (m) => m.MyCertificatesComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['student'] },
+      },
+      {
+        path: 'certificates',
+        loadComponent: () =>
+          import('./certificates/certificates-manage.component').then(
+            (m) => m.CertificatesManageComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin'] },
+      },
+      {
         path: 'attendance',
         loadComponent: () =>
           import('./attendance/attendance-manage.component').then(

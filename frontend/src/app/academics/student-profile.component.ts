@@ -7,6 +7,8 @@ import {
   StudentAssessmentResultEntry,
   StudentAttendanceSummary,
 } from '../attendance/attendance.types';
+import { CertificatesService } from '../certificates/certificates.service';
+import { CertificateListItem } from '../certificates/certificates.types';
 import { AuthService } from '../auth/auth.service';
 import { FinanceService, triggerBlobDownload } from '../finance/finance.service';
 import { StudentFeeSummary } from '../finance/finance.types';
@@ -413,8 +415,38 @@ type ProfileTab =
 
           @case ('certificates') {
             <section class="panel" role="tabpanel">
-              <h2>Certificates</h2>
-              <p class="subtitle">Issued certificates and downloads are scheduled for Phase 9.</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+                <h2>Certificates</h2>
+                @if (isAdmin) {
+                  <a class="btn btn-sm btn-primary" routerLink="/app/certificates">Manage Certificates</a>
+                }
+              </div>
+              @if (!isAdmin) {
+                <p class="subtitle">Certificate management is restricted to administrators.</p>
+              } @else if (certificates.length > 0) {
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Certificate #</th><th>Course</th><th>Issue Date</th><th>Status</th><th>PDF</th></tr></thead>
+                    <tbody>
+                      @for (c of certificates; track c.id) {
+                        <tr>
+                          <td><strong>{{ c.certificate_number }}</strong></td>
+                          <td>{{ c.course_name }}<small>{{ c.grade ? 'Grade: ' + c.grade : '' }}</small></td>
+                          <td>{{ c.issue_date }}</td>
+                          <td><span class="badge" [class.badge-active]="c.status === 'issued'" [class.badge-planned]="c.status === 'draft'" [class.badge-suspended]="c.status === 'revoked'">{{ c.status }}</span></td>
+                          <td>
+                            @if (c.has_pdf) {
+                              <button type="button" class="btn btn-sm" (click)="downloadCertificate(c)">PDF</button>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="empty-row"><strong>No data found.</strong> No certificates created for this student yet.</p>
+              }
             </section>
           }
         }
@@ -429,6 +461,7 @@ export class StudentProfileComponent implements OnInit {
   private readonly academics = inject(AcademicsService);
   private readonly finance = inject(FinanceService);
   private readonly attendance = inject(AttendanceService);
+  private readonly certs = inject(CertificatesService);
   private readonly auth = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -448,6 +481,7 @@ export class StudentProfileComponent implements OnInit {
   feeSummary: StudentFeeSummary | null = null;
   attendanceSummary: StudentAttendanceSummary | null = null;
   assessmentResults: StudentAssessmentResultEntry[] = [];
+  certificates: CertificateListItem[] = [];
   activeTab: ProfileTab = 'overview';
   loading = true;
   loadError = '';
@@ -544,6 +578,14 @@ export class StudentProfileComponent implements OnInit {
       this.attendance.getStudentResults(this.studentId).subscribe({
         next: (results) => {
           this.assessmentResults = results;
+          this.cdr.markForCheck();
+        },
+      });
+    }
+    if (this.isAdmin) {
+      this.certs.listCertificates({ student_id: this.studentId, page: 1, page_size: 50 }).subscribe({
+        next: (res) => {
+          this.certificates = res.items;
           this.cdr.markForCheck();
         },
       });
@@ -714,6 +756,13 @@ export class StudentProfileComponent implements OnInit {
     this.finance.downloadReceiptPdf(receiptId).subscribe({
       next: (blob) => triggerBlobDownload(blob, `${receiptNumber}.pdf`),
       error: (err) => this.notify(extractApiError(err, 'Unable to download receipt PDF.'), true),
+    });
+  }
+
+  downloadCertificate(cert: CertificateListItem): void {
+    this.certs.downloadPdf(cert.id).subscribe({
+      next: (blob) => triggerBlobDownload(blob, `${cert.certificate_number}.pdf`),
+      error: (err) => this.notify(extractApiError(err, 'Unable to download certificate PDF.'), true),
     });
   }
 
