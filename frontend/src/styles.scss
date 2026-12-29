@@ -1,5 +1,37 @@
 @use './app/public-site/public-pages.component' as public-pages;
 
+:root {
+  --cr-navy-dark: #071e46;
+  --cr-navy: #0b2a5b;
+  --cr-navy-soft: #123770;
+  --cr-royal: #1456d9;
+  --cr-royal-hover: #0f45b2;
+  --cr-royal-light: #e7f0ff;
+  --cr-yellow: #ffd21f;
+  --cr-yellow-hover: #f2c200;
+  --cr-yellow-soft: #fff6d1;
+  --cr-green: #149c4f;
+  --cr-green-soft: #e6f8ec;
+  --cr-purple: #7038e8;
+  --cr-purple-soft: #f1ebff;
+  --cr-orange: #e86c1a;
+  --cr-orange-soft: #fff0e2;
+  --cr-bg: #f1f5fc;
+  --cr-card: #ffffff;
+  --cr-border: #e0e9f5;
+  --cr-border-strong: #c8d6ea;
+  --cr-text: #0f2547;
+  --cr-muted: #5a6c87;
+  --cr-danger: #c42b23;
+  --cr-danger-soft: #fef1f0;
+  --cr-shadow-sm: 0 2px 8px rgb(7 30 70 / 5%);
+  --cr-shadow-md: 0 10px 28px rgb(7 30 70 / 8%);
+  --cr-shadow-lg: 0 18px 42px rgb(7 30 70 / 12%);
+  --cr-radius-sm: 0.55rem;
+  --cr-radius-md: 0.85rem;
+  --cr-radius-lg: 1.1rem;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -8,21 +40,331 @@ html,
 body {
   min-height: 100%;
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #17243b;
-  background: #f4f7fb;
+  overflow-x: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--cr-text);
+  background: var(--cr-bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
 :focus-visible {
-  outline: 3px solid #e8a43a;
-  outline-offset: 3px;
+  outline: 3px solid var(--cr-yellow);
+  outline-offset: 2px;
+}
+
+/* Smooth slim scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #c2d1e5;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 cr-public-shell {
   @include public-pages.styles;
+}
+
+/* =====================================================================
+   Global App-Shell Theme Overrides (pure CSS, zero TS edits)
+   Covers Dashboard, Settings, Audit Log, User Accounts & Forbidden
+   ===================================================================== */
+
+cr-dashboard .dashboard {
+  max-width: 82rem;
+}
+
+/* Reference Welcome Banner with royal blue gradient & yellow diagonal highlight */
+cr-dashboard .dashboard .page-heading {
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  padding: clamp(1.4rem, 3.2vw, 2.2rem) clamp(1.4rem, 3.5vw, 2.4rem);
+  border-radius: var(--cr-radius-lg);
+  color: #fff;
+  background:
+    radial-gradient(circle at 86% 18%, rgb(255 210 31 / 22%), transparent 34%),
+    linear-gradient(115deg, #0b3994 0%, #1456d9 58%, #ffd21f 58.6%, #ffd21f 60%, #09265c 60.5%, #0e3885 100%);
+  box-shadow: var(--cr-shadow-lg);
+}
+
+cr-dashboard .dashboard .page-heading .eyebrow {
+  color: var(--cr-yellow);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+cr-dashboard .dashboard .page-heading h1 {
+  margin: 0.3rem 0;
+  color: #fff;
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+cr-dashboard .dashboard .page-heading .welcome {
+  margin: 0.35rem 0 0;
+  color: #e2eeff;
+  font-size: 0.96rem;
+}
+
+cr-dashboard .dashboard .page-heading .date-filter {
+  position: relative;
+  z-index: 1;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: var(--cr-radius-md);
+  background: rgb(7 30 70 / 58%);
+  backdrop-filter: blur(8px);
+}
+
+cr-dashboard .dashboard .page-heading .date-filter label {
+  color: #e4efff;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+cr-dashboard .dashboard .page-heading .date-filter input {
+  min-height: 2.35rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: var(--cr-radius-sm);
+  color: var(--cr-text);
+  background: #fff;
+}
+
+cr-dashboard .dashboard .page-heading .date-filter button {
+  min-height: 2.35rem;
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  color: var(--cr-navy-dark);
+  background: var(--cr-yellow);
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgb(255 210 31 / 32%);
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+cr-dashboard .dashboard .page-heading .date-filter button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--cr-yellow-hover);
+}
+
+/* 4-Tinted KPI Metric Cards matching reference image */
+cr-dashboard .dashboard .metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 1.1rem;
+  margin-top: 1.35rem;
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card {
+  position: relative;
+  overflow: hidden;
+  gap: 0.5rem;
+  min-height: 9.2rem;
+  padding: 1.3rem 1.35rem;
+  border: 1px solid #d5e5ff;
+  border-radius: var(--cr-radius-lg);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 60' preserveAspectRatio='none'%3E%3Cpath d='M0,48 Q45,35 90,42 T175,18 T220,8 L220,60 L0,60 Z' fill='%231456d9' fill-opacity='0.09'/%3E%3Cpath d='M0,48 Q45,35 90,42 T175,18 T220,8' fill='none' stroke='%231456d9' stroke-opacity='0.35' stroke-width='2.5'/%3E%3C/svg%3E") right bottom / 68% 46% no-repeat,
+    linear-gradient(135deg, #f4f9ff 0%, #e4f0ff 100%);
+  box-shadow: var(--cr-shadow-sm);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--cr-shadow-md);
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card:nth-child(4n + 2) {
+  border-color: #c8edd4;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 60' preserveAspectRatio='none'%3E%3Cpath d='M0,50 Q55,40 105,36 T180,20 T220,10 L220,60 L0,60 Z' fill='%23149c4f' fill-opacity='0.10'/%3E%3Cpath d='M0,50 Q55,40 105,36 T180,20 T220,10' fill='none' stroke='%23149c4f' stroke-opacity='0.38' stroke-width='2.5'/%3E%3C/svg%3E") right bottom / 68% 46% no-repeat,
+    linear-gradient(135deg, #f3fcf6 0%, #dff7e7 100%);
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card:nth-child(4n + 3) {
+  border-color: #dfd3fc;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 60' preserveAspectRatio='none'%3E%3Cpath d='M0,52 Q48,38 110,40 T185,18 T220,6 L220,60 L0,60 Z' fill='%237038e8' fill-opacity='0.10'/%3E%3Cpath d='M0,52 Q48,38 110,40 T185,18 T220,6' fill='none' stroke='%237038e8' stroke-opacity='0.38' stroke-width='2.5'/%3E%3C/svg%3E") right bottom / 68% 46% no-repeat,
+    linear-gradient(135deg, #f9f6ff 0%, #ece4ff 100%);
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card:nth-child(4n + 4) {
+  border-color: #fcdfc1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 60' preserveAspectRatio='none'%3E%3Cpath d='M0,48 Q50,42 96,30 T178,22 T220,8 L220,60 L0,60 Z' fill='%23e86c1a' fill-opacity='0.10'/%3E%3Cpath d='M0,48 Q50,42 96,30 T178,22 T220,8' fill='none' stroke='%23e86c1a' stroke-opacity='0.38' stroke-width='2.5'/%3E%3C/svg%3E") right bottom / 68% 46% no-repeat,
+    linear-gradient(135deg, #fffaf4 0%, #ffebd6 100%);
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card span {
+  color: #314666;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card strong {
+  color: var(--cr-navy-dark);
+  font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+cr-dashboard .dashboard .metric-grid .metric-card small {
+  color: var(--cr-muted);
+  font-size: 0.78rem;
+}
+
+/* Recent Activities Panel */
+cr-dashboard .dashboard .activity-panel {
+  margin-top: 1.4rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--cr-border);
+  border-radius: var(--cr-radius-lg);
+  box-shadow: var(--cr-shadow-sm);
+}
+
+cr-dashboard .dashboard .activity-panel .panel-heading h2 {
+  color: var(--cr-navy-dark);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+cr-dashboard .dashboard .activity-panel .panel-heading > span {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  color: var(--cr-royal);
+  background: var(--cr-royal-light);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+cr-dashboard .dashboard .activity-list li {
+  padding: 0.9rem 0.5rem;
+  border-radius: var(--cr-radius-sm);
+  transition: background 140ms ease;
+}
+
+cr-dashboard .dashboard .activity-list li:hover {
+  background: #f6f9ff;
+}
+
+cr-dashboard .dashboard .activity-list .activity-mark {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--cr-royal);
+  box-shadow: 0 0 0 4px var(--cr-royal-light);
+}
+
+cr-dashboard .dashboard .activity-list li:nth-child(4n + 2) .activity-mark {
+  background: var(--cr-green);
+  box-shadow: 0 0 0 4px var(--cr-green-soft);
+}
+
+cr-dashboard .dashboard .activity-list li:nth-child(4n + 3) .activity-mark {
+  background: var(--cr-purple);
+  box-shadow: 0 0 0 4px var(--cr-purple-soft);
+}
+
+cr-dashboard .dashboard .activity-list li:nth-child(4n + 4) .activity-mark {
+  background: var(--cr-orange);
+  box-shadow: 0 0 0 4px var(--cr-orange-soft);
+}
+
+/* Settings, Audit Log & User Management */
+cr-institute-settings .page,
+cr-audit-log .page,
+cr-user-management section {
+  max-width: 82rem;
+  margin: 0 auto;
+}
+
+cr-institute-settings .page h1,
+cr-audit-log .page h1,
+cr-user-management section h1 {
+  color: var(--cr-navy-dark);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+cr-institute-settings .page .eyebrow,
+cr-audit-log .page .eyebrow,
+cr-user-management section .eyebrow {
+  color: var(--cr-royal);
+  font-weight: 800;
+}
+
+cr-institute-settings .page form {
+  border: 1px solid var(--cr-border);
+  border-radius: var(--cr-radius-lg);
+  box-shadow: var(--cr-shadow-sm);
+}
+
+cr-institute-settings .page input,
+cr-institute-settings .page textarea {
+  border-color: var(--cr-border-strong);
+  border-radius: var(--cr-radius-sm);
+}
+
+cr-institute-settings .page button,
+cr-audit-log .page button {
+  border-radius: var(--cr-radius-sm);
+  background: var(--cr-royal);
+  box-shadow: 0 4px 12px rgb(20 86 217 / 22%);
+}
+
+cr-institute-settings .page button:hover:not(:disabled),
+cr-audit-log .page button:hover:not(:disabled) {
+  background: var(--cr-royal-hover);
+}
+
+cr-audit-log .page .table-wrap,
+cr-user-management .table-wrap {
+  border: 1px solid var(--cr-border);
+  border-radius: var(--cr-radius-lg);
+  background: #fff;
+  box-shadow: var(--cr-shadow-sm);
+}
+
+cr-audit-log .page table th,
+cr-user-management table th {
+  color: var(--cr-navy);
+  background: #edf3fc;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+cr-audit-log .page table tbody tr:hover,
+cr-user-management table tbody tr:hover {
+  background: #f6f9ff;
+}
+
+@media (max-width: 820px) {
+  cr-dashboard .dashboard .page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    background:
+      radial-gradient(circle at 90% 10%, rgb(255 210 31 / 24%), transparent 45%),
+      linear-gradient(135deg, #0b3994 0%, #1456d9 65%, #09265c 100%);
+  }
+
+  cr-dashboard .dashboard .page-heading .date-filter {
+    flex-wrap: wrap;
+  }
 }

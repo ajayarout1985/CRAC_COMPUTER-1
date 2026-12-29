@@ -3,64 +3,101 @@
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #edf3fa, #f8fafc);
+  background:
+    radial-gradient(circle at 18% 18%, rgb(255 210 31 / 18%), transparent 30%),
+    linear-gradient(125deg, #071e46 0%, #0e3885 55%, #1456d9 100%);
 }
 
 .login-card {
   width: min(100%, 28rem);
-  padding: clamp(1.5rem, 5vw, 2.5rem);
-  border: 1px solid #dce4ef;
-  border-radius: 1rem;
+  padding: clamp(1.75rem, 5vw, 2.5rem);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-top: 5px solid var(--cr-yellow);
+  border-radius: 1.15rem;
   background: #fff;
-  box-shadow: 0 1.25rem 3rem #14213d14;
+  box-shadow: 0 24px 60px rgb(4 16 40 / 35%);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
 .eyebrow {
-  color: #1d5b9e;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  margin: 0;
+  color: var(--cr-navy-dark);
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+}
+
+.tagline {
+  margin: 0.1rem 0 0;
+  color: var(--cr-royal);
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 h1 {
-  margin: 0.6rem 0;
-  color: #14213d;
-  font-size: clamp(1.6rem, 6vw, 2rem);
+  margin: 0.25rem 0 0.5rem;
+  color: var(--cr-navy-dark);
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  font-weight: 800;
 }
 
 .intro {
-  margin: 0 0 1.75rem;
-  color: #526179;
+  margin: 0 0 1.4rem;
+  color: var(--cr-muted);
+  font-size: 0.92rem;
   line-height: 1.5;
 }
 
 form {
   display: grid;
-  gap: 0.65rem;
+  gap: 0.55rem;
 }
 
 label {
-  margin-top: 0.6rem;
-  font-weight: 650;
+  margin-top: 0.5rem;
+  color: var(--cr-navy);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 input {
   width: 100%;
-  min-height: 2.8rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid #aebbd0;
-  border-radius: 0.45rem;
+  min-height: 2.85rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--cr-border-strong);
+  border-radius: 0.6rem;
+  background: #f9fbff;
+}
+
+input:focus {
+  border-color: var(--cr-royal);
+  box-shadow: 0 0 0 3px rgb(20 86 217 / 15%);
+  outline: none;
+  background: #fff;
 }
 
 button {
-  min-height: 2.9rem;
-  margin-top: 1rem;
+  min-height: 2.95rem;
+  margin-top: 1.1rem;
   border: 0;
-  border-radius: 0.45rem;
-  color: #fff;
-  background: #174f87;
-  font-weight: 700;
+  border-radius: 0.65rem;
+  color: var(--cr-navy-dark);
+  background: var(--cr-yellow);
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 6px 18px rgb(255 210 31 / 38%);
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--cr-yellow-hover);
+  transform: translateY(-1px);
 }
 
 button:disabled {
@@ -71,6 +108,6 @@ button:disabled {
 .error,
 .field-error {
   margin: 0;
-  color: #a32626;
-  font-size: 0.9rem;
+  color: var(--cr-danger);
+  font-size: 0.86rem;
 }

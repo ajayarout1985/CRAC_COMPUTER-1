@@ -1,12 +1,12 @@
 :host {
-  --navy: #102a43;
-  --blue: #1769aa;
-  --accent: #e49b2f;
-  --muted: #526579;
+  --navy: #071e46;
+  --blue: #1456d9;
+  --accent: #ffd21f;
+  --muted: #5a6c87;
   display: block;
   min-height: 100vh;
   color: var(--navy);
-  background: #fff;
+  background: #f6f9ff;
 }
 
 .skip-link {
@@ -56,14 +56,15 @@
 
 .brand-mark {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border-radius: 12px;
   color: white;
-  background: var(--blue);
+  background: linear-gradient(135deg, #071e46 0%, #1456d9 100%);
   font-size: 0.85rem;
   font-weight: 800;
+  box-shadow: 0 4px 12px rgb(7 30 70 / 18%);
 }
 
 .brand-name {
@@ -112,11 +113,12 @@
   justify-content: center;
   padding: 0.7rem 1.25rem;
   border: 0;
-  border-radius: 8px;
-  color: white !important;
-  background: var(--blue);
-  font-weight: 700 !important;
+  border-radius: 999px;
+  color: #071e46 !important;
+  background: var(--accent);
+  font-weight: 800 !important;
   text-decoration: none;
+  box-shadow: 0 6px 16px rgb(255 210 31 / 32%);
   transition:
     background 150ms ease,
     transform 150ms ease;
@@ -124,7 +126,7 @@
 
 .button:hover {
   transform: translateY(-1px);
-  background: #0e568f;
+  background: #f2c200;
 }
 
 .button-small {
@@ -155,8 +157,9 @@
 
 .site-footer {
   margin-top: 4rem;
-  color: #d7e3ed;
-  background: #102a43;
+  color: #d7e3f7;
+  background: linear-gradient(180deg, #071e46 0%, #051533 100%);
+  border-top: 4px solid var(--accent);
 }
 
 .footer-inner {
