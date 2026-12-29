@@ -10,6 +10,7 @@ from app.api.v1.academics import (
     students_router,
     teachers_router,
 )
+from app.api.v1.attendance import assessments_router, attendance_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.finance import (
     fees_router,
@@ -34,5 +35,7 @@ router.include_router(fees_router)
 router.include_router(payments_router)
 router.include_router(receipts_router)
 router.include_router(reports_router)
+router.include_router(attendance_router)
+router.include_router(assessments_router)
 router.include_router(public_router)
 router.include_router(system_router)

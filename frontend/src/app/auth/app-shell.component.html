@@ -34,12 +34,16 @@
       }
       @if (isStudent(user.role)) {
         <a routerLink="/app/my-fees" routerLinkActive="active" (click)="closeNavigation()">My fees</a>
+        <a routerLink="/app/my-attendance" routerLinkActive="active" (click)="closeNavigation()">My attendance</a>
       }
       @if (canViewAcademics(user.role)) {
         <p class="nav-caption secondary-caption">ACADEMICS</p>
         <a routerLink="/app/courses" routerLinkActive="active" (click)="closeNavigation()">Courses</a>
         <a routerLink="/app/batches" routerLinkActive="active" (click)="closeNavigation()">Batches</a>
         <a routerLink="/app/students" routerLinkActive="active" (click)="closeNavigation()">Students</a>
+        @if (canManageAttendance(user.role)) {
+          <a routerLink="/app/attendance" routerLinkActive="active" (click)="closeNavigation()">Attendance &amp; exams</a>
+        }
       }
       @if (canAccessFinance(user.role)) {
         <p class="nav-caption secondary-caption">FINANCE</p>

@@ -37,6 +37,10 @@ def test_initial_migration_can_upgrade_and_downgrade() -> None:
             "payment_adjustments",
             "payment_adjustment_allocations",
             "receipts",
+            "attendance_sessions",
+            "attendance_records",
+            "assessments",
+            "assessment_results",
         } <= set(table_names)
 
         command.downgrade(config, "base")

@@ -42,6 +42,10 @@ export class AppShellComponent {
     return role === 'student';
   }
 
+  canManageAttendance(role: UserRole): boolean {
+    return role === 'super_admin' || role === 'admin' || role === 'teacher';
+  }
+
   roleLabel(role: UserRole): string {
     return role.replace('_', ' ');
   }

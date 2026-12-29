@@ -1,5 +1,11 @@
 """SQLAlchemy models."""
 
+from app.models.attendance import (
+    Assessment,
+    AssessmentResult,
+    AttendanceRecord,
+    AttendanceSession,
+)
 from app.models.finance import (
     FeePlan,
     FinancialSequence,
@@ -13,6 +19,7 @@ from app.models.finance import (
 from app.models.public import (
     AuditLog,
     Certificate,
+    CertificateTemplate,
     Course,
     CourseModule,
     Enquiry,
@@ -29,10 +36,15 @@ from app.models.student import (
 from app.models.user import RefreshSession, Role, User
 
 __all__ = [
+    "Assessment",
+    "AssessmentResult",
+    "AttendanceRecord",
+    "AttendanceSession",
     "AuditLog",
     "Batch",
     "BatchStudent",
     "Certificate",
+    "CertificateTemplate",
     "Course",
     "CourseModule",
     "Enquiry",

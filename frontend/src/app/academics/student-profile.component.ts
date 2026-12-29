@@ -2,6 +2,11 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AttendanceService } from '../attendance/attendance.service';
+import {
+  StudentAssessmentResultEntry,
+  StudentAttendanceSummary,
+} from '../attendance/attendance.types';
 import { AuthService } from '../auth/auth.service';
 import { FinanceService, triggerBlobDownload } from '../finance/finance.service';
 import { StudentFeeSummary } from '../finance/finance.types';
@@ -339,14 +344,63 @@ type ProfileTab =
           @case ('attendance') {
             <section class="panel" role="tabpanel">
               <h2>Attendance</h2>
-              <p class="subtitle">Batch attendance records are scheduled for Phase 8.</p>
+              @if (!canViewAttendance) {
+                <p class="subtitle">Attendance records are not available to accountant accounts.</p>
+              } @else if (attendanceSummary; as att) {
+                <dl class="detail-grid" style="margin-bottom:1rem;">
+                  <div class="detail-item"><dt>Rate</dt><dd><strong>{{ att.attendance_percentage }}%</strong></dd></div>
+                  <div class="detail-item"><dt>Present / Late</dt><dd>{{ att.present_count }} / {{ att.late_count }}</dd></div>
+                  <div class="detail-item"><dt>Absent / Excused</dt><dd>{{ att.absent_count }} / {{ att.excused_count }}</dd></div>
+                </dl>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Date</th><th>Batch</th><th>Topic</th><th>Status</th><th>Remarks</th></tr></thead>
+                    <tbody>
+                      @for (e of att.entries; track e.session_id) {
+                        <tr>
+                          <td>{{ e.session_date }}</td>
+                          <td>{{ e.batch_code }}</td>
+                          <td>{{ e.topic || '—' }}</td>
+                          <td><span [class]="'badge badge-' + (e.status === 'present' ? 'active' : e.status === 'excused' ? 'planned' : 'suspended')">{{ e.status }}</span></td>
+                          <td>{{ e.remarks || '—' }}</td>
+                        </tr>
+                      } @empty {
+                        <tr><td colspan="5" class="empty-row"><strong>No data found.</strong> No attendance sessions recorded yet.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="empty-row"><strong>No data found.</strong></p>
+              }
             </section>
           }
 
           @case ('assessments') {
             <section class="panel" role="tabpanel">
               <h2>Assessments &amp; Results</h2>
-              <p class="subtitle">Assessments and released results are scheduled for Phase 8.</p>
+              @if (!canViewAttendance) {
+                <p class="subtitle">Assessment records are not available to accountant accounts.</p>
+              } @else if (assessmentResults.length > 0) {
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Assessment</th><th>Batch</th><th>Date</th><th>Marks</th><th>Grade</th></tr></thead>
+                    <tbody>
+                      @for (r of assessmentResults; track r.assessment_id) {
+                        <tr>
+                          <td><strong>{{ r.title }}</strong><small>{{ r.assessment_type }}</small></td>
+                          <td>{{ r.batch_code }}</td>
+                          <td>{{ r.assessment_date }}</td>
+                          <td>{{ r.status === 'graded' ? (r.marks_obtained + ' / ' + r.max_marks) : r.status }}</td>
+                          <td>{{ r.grade || '—' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="empty-row"><strong>No data found.</strong> No assessment results recorded yet.</p>
+              }
             </section>
           }
 
@@ -374,6 +428,7 @@ export class StudentProfileComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly academics = inject(AcademicsService);
   private readonly finance = inject(FinanceService);
+  private readonly attendance = inject(AttendanceService);
   private readonly auth = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -391,6 +446,8 @@ export class StudentProfileComponent implements OnInit {
   studentId = '';
   student: StudentDetail | null = null;
   feeSummary: StudentFeeSummary | null = null;
+  attendanceSummary: StudentAttendanceSummary | null = null;
+  assessmentResults: StudentAssessmentResultEntry[] = [];
   activeTab: ProfileTab = 'overview';
   loading = true;
   loadError = '';
@@ -444,6 +501,11 @@ export class StudentProfileComponent implements OnInit {
     return this.canEditStudent;
   }
 
+  get canViewAttendance(): boolean {
+    const role = this.auth.currentUser?.role;
+    return role === 'super_admin' || role === 'admin' || role === 'teacher';
+  }
+
   ngOnInit(): void {
     this.studentId = this.route.snapshot.paramMap.get('id') ?? '';
     this.load();
@@ -468,6 +530,20 @@ export class StudentProfileComponent implements OnInit {
       this.finance.getStudentFeeSummary(this.studentId).subscribe({
         next: (summary) => {
           this.feeSummary = summary;
+          this.cdr.markForCheck();
+        },
+      });
+    }
+    if (this.canViewAttendance) {
+      this.attendance.getStudentAttendance(this.studentId).subscribe({
+        next: (att) => {
+          this.attendanceSummary = att;
+          this.cdr.markForCheck();
+        },
+      });
+      this.attendance.getStudentResults(this.studentId).subscribe({
+        next: (results) => {
+          this.assessmentResults = results;
           this.cdr.markForCheck();
         },
       });

@@ -101,6 +101,22 @@ export const routes: Routes = [
         data: { roles: ['student'] },
       },
       {
+        path: 'my-attendance',
+        loadComponent: () =>
+          import('./attendance/my-attendance.component').then((m) => m.MyAttendanceComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['student'] },
+      },
+      {
+        path: 'attendance',
+        loadComponent: () =>
+          import('./attendance/attendance-manage.component').then(
+            (m) => m.AttendanceManageComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'teacher'] },
+      },
+      {
         path: 'fees',
         loadComponent: () =>
           import('./finance/fees-manage.component').then((m) => m.FeesManageComponent),

@@ -168,6 +168,45 @@ class Enquiry(Base):
     )
 
 
+class CertificateTemplate(Base):
+    __tablename__ = "certificate_templates"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    title_text: Mapped[str] = mapped_column(
+        String(160),
+        nullable=False,
+        default="CERTIFICATE OF COMPLETION",
+        server_default="CERTIFICATE OF COMPLETION",
+    )
+    body_text: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        default=(
+            "This is to certify that {student_name} has successfully completed "
+            "the course {course_name}."
+        ),
+    )
+    signatory_name: Mapped[str | None] = mapped_column(String(120))
+    signatory_designation: Mapped[str | None] = mapped_column(String(120))
+    footer_text: Mapped[str | None] = mapped_column(String(240))
+    is_default: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
 class Certificate(Base):
     __tablename__ = "certificates"
     __table_args__ = (
@@ -175,6 +214,8 @@ class Certificate(Base):
             "status IN ('draft', 'issued', 'revoked')",
             name="ck_certificates_status",
         ),
+        Index("ix_certificates_student_id", "student_id"),
+        Index("ix_certificates_status", "status"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -184,15 +225,52 @@ class Certificate(Base):
     verification_token_hash: Mapped[str] = mapped_column(
         String(64), nullable=False, unique=True, index=True
     )
+    student_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("student_profiles.id", ondelete="RESTRICT"),
+    )
+    course_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("courses.id", ondelete="SET NULL"),
+    )
+    enrolment_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("batch_students.id", ondelete="SET NULL"),
+    )
+    template_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificate_templates.id", ondelete="SET NULL"),
+    )
     student_name: Mapped[str] = mapped_column(String(160), nullable=False)
     course_name: Mapped[str] = mapped_column(String(160), nullable=False)
     issue_date: Mapped[date] = mapped_column(Date, nullable=False)
     completion_date: Mapped[date | None] = mapped_column(Date)
+    grade: Mapped[str | None] = mapped_column(String(32))
     status: Mapped[str] = mapped_column(
         String(16), nullable=False, default="draft", server_default="draft"
     )
+    pdf_storage_path: Mapped[str | None] = mapped_column(String(512))
+    issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    issued_by_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+    )
+    revoke_reason: Mapped[str | None] = mapped_column(String(500))
+    reissued_from_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificates.id", ondelete="SET NULL"),
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        onupdate=func.now(),
     )
 
 
