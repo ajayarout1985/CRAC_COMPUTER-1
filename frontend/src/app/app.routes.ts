@@ -94,6 +94,20 @@ export const routes: Routes = [
         data: { roles: ['student', 'teacher'] },
       },
       {
+        path: 'my-fees',
+        loadComponent: () =>
+          import('./finance/my-fees.component').then((m) => m.MyFeesComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['student'] },
+      },
+      {
+        path: 'fees',
+        loadComponent: () =>
+          import('./finance/fees-manage.component').then((m) => m.FeesManageComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['super_admin', 'admin', 'accountant'] },
+      },
+      {
         path: 'settings',
         component: InstituteSettingsComponent,
         canActivate: [roleGuard],

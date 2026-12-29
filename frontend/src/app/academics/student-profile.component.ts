@@ -1,7 +1,10 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { FinanceService, triggerBlobDownload } from '../finance/finance.service';
+import { StudentFeeSummary } from '../finance/finance.types';
 import { AcademicsService, extractApiError } from './academics.service';
 import {
   Batch,
@@ -23,7 +26,7 @@ type ProfileTab =
 
 @Component({
   selector: 'cr-student-profile',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe],
   styleUrl: './academics.styles.scss',
   template: `
     <section class="page">
@@ -256,32 +259,80 @@ type ProfileTab =
 
           @case ('fees') {
             <section class="panel" role="tabpanel">
-              <h2>Agreed Enrolment Fees</h2>
-              <p class="subtitle">Installment schedules and fee plans will be managed here in Phase 7.</p>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Batch</th><th>Agreed Fee</th><th>Discount</th><th>Net Fee</th></tr></thead>
-                  <tbody>
-                    @for (e of s.enrolments; track e.id) {
-                      <tr>
-                        <td>{{ e.batch?.code }} — {{ e.batch?.course?.title }}</td>
-                        <td>INR {{ e.agreed_fee }}</td>
-                        <td>INR {{ e.discount_amount }}</td>
-                        <td><strong>INR {{ e.net_fee }}</strong></td>
-                      </tr>
-                    } @empty {
-                      <tr><td colspan="4" class="empty-row"><strong>No data found.</strong> No enrolment fees configured yet.</td></tr>
-                    }
-                  </tbody>
-                </table>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+                <h2>Fee Plans &amp; Balance</h2>
+                @if (canViewFinance) {
+                  <a class="btn btn-sm btn-primary" routerLink="/app/fees">Manage in Fees &amp; Payments</a>
+                }
               </div>
+              @if (!canViewFinance) {
+                <p class="subtitle">Financial records are not accessible to teacher accounts.</p>
+              } @else if (feeSummary; as fs) {
+                <dl class="detail-grid" style="margin-bottom:1rem;">
+                  <div class="detail-item"><dt>Net Payable</dt><dd><strong>{{ fs.currency }} {{ fs.total_net_payable }}</strong></dd></div>
+                  <div class="detail-item"><dt>Net Collected</dt><dd>{{ fs.currency }} {{ fs.total_net_collected }}</dd></div>
+                  <div class="detail-item"><dt>Outstanding</dt><dd><strong>{{ fs.currency }} {{ fs.total_outstanding }}</strong></dd></div>
+                </dl>
+                @for (plan of fs.fee_plans; track plan.id) {
+                  <p class="subtitle" style="margin-top:.75rem;">
+                    <strong>{{ plan.batch_code }} — {{ plan.course_title }}</strong> · Outstanding {{ plan.currency }} {{ plan.outstanding_balance }}
+                  </p>
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>#</th><th>Due</th><th>Amount</th><th>Paid</th><th>Remaining</th><th>Status</th></tr></thead>
+                      <tbody>
+                        @for (i of plan.installments; track i.id) {
+                          <tr>
+                            <td>{{ i.sequence }}</td>
+                            <td>{{ i.due_date }}</td>
+                            <td>{{ plan.currency }} {{ i.amount }}</td>
+                            <td>{{ plan.currency }} {{ i.net_paid_amount }}</td>
+                            <td><strong>{{ plan.currency }} {{ i.remaining_amount }}</strong></td>
+                            <td><span [class]="'badge badge-' + i.status">{{ i.status }}</span></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @empty {
+                  <p class="empty-row"><strong>No data found.</strong> No fee plans created for this student yet.</p>
+                }
+              } @else {
+                <p class="subtitle"><strong>No data found.</strong> Fee summary is empty.</p>
+              }
             </section>
           }
 
           @case ('payments') {
             <section class="panel" role="tabpanel">
               <h2>Payments &amp; Receipts</h2>
-              <p class="subtitle">Payment ledger, receipts, and refunds are scheduled for Phase 7.</p>
+              @if (!canViewFinance) {
+                <p class="subtitle">Financial records are not accessible to teacher accounts.</p>
+              } @else if (feeSummary && feeSummary.payments.length > 0) {
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Payment #</th><th>Batch</th><th>Method</th><th>Amount</th><th>Date</th><th>Receipt</th></tr></thead>
+                    <tbody>
+                      @for (p of feeSummary.payments; track p.id) {
+                        <tr>
+                          <td><strong>{{ p.payment_number }}</strong><small>{{ p.receipt?.receipt_number }}</small></td>
+                          <td>{{ p.batch_code }}</td>
+                          <td>{{ p.payment_method }}<small>{{ p.reference_number || '—' }}</small></td>
+                          <td>{{ p.currency }} {{ p.amount }}</td>
+                          <td>{{ p.paid_at | date: 'medium' }}</td>
+                          <td>
+                            @if (p.receipt) {
+                              <button type="button" class="btn btn-sm" (click)="downloadReceipt(p.receipt!.id, p.receipt!.receipt_number)">PDF</button>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="empty-row"><strong>No data found.</strong> No payments posted yet.</p>
+              }
             </section>
           }
 
@@ -322,6 +373,7 @@ export class StudentProfileComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly academics = inject(AcademicsService);
+  private readonly finance = inject(FinanceService);
   private readonly auth = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -338,6 +390,7 @@ export class StudentProfileComponent implements OnInit {
 
   studentId = '';
   student: StudentDetail | null = null;
+  feeSummary: StudentFeeSummary | null = null;
   activeTab: ProfileTab = 'overview';
   loading = true;
   loadError = '';
@@ -387,6 +440,10 @@ export class StudentProfileComponent implements OnInit {
     return this.canEditStudent;
   }
 
+  get canViewFinance(): boolean {
+    return this.canEditStudent;
+  }
+
   ngOnInit(): void {
     this.studentId = this.route.snapshot.paramMap.get('id') ?? '';
     this.load();
@@ -407,6 +464,14 @@ export class StudentProfileComponent implements OnInit {
         this.cdr.markForCheck();
       },
     });
+    if (this.canViewFinance) {
+      this.finance.getStudentFeeSummary(this.studentId).subscribe({
+        next: (summary) => {
+          this.feeSummary = summary;
+          this.cdr.markForCheck();
+        },
+      });
+    }
   }
 
   startEdit(): void {
@@ -566,6 +631,13 @@ export class StudentProfileComponent implements OnInit {
     this.academics.deleteStudent(this.student.id).subscribe({
       next: () => void this.router.navigateByUrl('/app/students'),
       error: (err) => this.notify(extractApiError(err, 'Unable to delete student.'), true),
+    });
+  }
+
+  downloadReceipt(receiptId: string, receiptNumber: string): void {
+    this.finance.downloadReceiptPdf(receiptId).subscribe({
+      next: (blob) => triggerBlobDownload(blob, `${receiptNumber}.pdf`),
+      error: (err) => this.notify(extractApiError(err, 'Unable to download receipt PDF.'), true),
     });
   }
 

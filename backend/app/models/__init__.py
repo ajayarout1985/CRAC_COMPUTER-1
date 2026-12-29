@@ -1,5 +1,15 @@
 """SQLAlchemy models."""
 
+from app.models.finance import (
+    FeePlan,
+    FinancialSequence,
+    Installment,
+    Payment,
+    PaymentAdjustment,
+    PaymentAdjustmentAllocation,
+    PaymentAllocation,
+    Receipt,
+)
 from app.models.public import (
     AuditLog,
     Certificate,
@@ -26,8 +36,16 @@ __all__ = [
     "Course",
     "CourseModule",
     "Enquiry",
+    "FeePlan",
+    "FinancialSequence",
+    "Installment",
     "InstituteSetting",
+    "Payment",
+    "PaymentAdjustment",
+    "PaymentAdjustmentAllocation",
+    "PaymentAllocation",
     "PublicRateLimit",
+    "Receipt",
     "RefreshSession",
     "Role",
     "StaffProfile",

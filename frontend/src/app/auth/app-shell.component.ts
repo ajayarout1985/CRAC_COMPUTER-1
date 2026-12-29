@@ -34,6 +34,14 @@ export class AppShellComponent {
     return role === 'student' || role === 'teacher';
   }
 
+  canAccessFinance(role: UserRole): boolean {
+    return role === 'super_admin' || role === 'admin' || role === 'accountant';
+  }
+
+  isStudent(role: UserRole): boolean {
+    return role === 'student';
+  }
+
   roleLabel(role: UserRole): string {
     return role.replace('_', ' ');
   }

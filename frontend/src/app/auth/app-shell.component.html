@@ -32,11 +32,18 @@
       @if (hasPersonalProfile(user.role)) {
         <a routerLink="/app/my-profile" routerLinkActive="active" (click)="closeNavigation()">My profile</a>
       }
+      @if (isStudent(user.role)) {
+        <a routerLink="/app/my-fees" routerLinkActive="active" (click)="closeNavigation()">My fees</a>
+      }
       @if (canViewAcademics(user.role)) {
         <p class="nav-caption secondary-caption">ACADEMICS</p>
         <a routerLink="/app/courses" routerLinkActive="active" (click)="closeNavigation()">Courses</a>
         <a routerLink="/app/batches" routerLinkActive="active" (click)="closeNavigation()">Batches</a>
         <a routerLink="/app/students" routerLinkActive="active" (click)="closeNavigation()">Students</a>
+      }
+      @if (canAccessFinance(user.role)) {
+        <p class="nav-caption secondary-caption">FINANCE</p>
+        <a routerLink="/app/fees" routerLinkActive="active" (click)="closeNavigation()">Fees &amp; payments</a>
       }
       @if (canViewAdminTools(user.role)) {
         <p class="nav-caption secondary-caption">DIRECTORY &amp; ADMIN</p>

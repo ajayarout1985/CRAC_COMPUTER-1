@@ -29,6 +29,14 @@ def test_initial_migration_can_upgrade_and_downgrade() -> None:
             "staff_profiles",
             "batches",
             "batch_students",
+            "financial_sequences",
+            "fee_plans",
+            "installments",
+            "payments",
+            "payment_allocations",
+            "payment_adjustments",
+            "payment_adjustment_allocations",
+            "receipts",
         } <= set(table_names)
 
         command.downgrade(config, "base")
