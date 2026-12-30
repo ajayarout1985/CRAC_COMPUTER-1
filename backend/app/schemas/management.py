@@ -1,6 +1,8 @@
 """Management dashboard, institute settings, and audit schemas."""
 
 from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import (
@@ -14,6 +16,8 @@ from pydantic import (
 )
 
 http_url_adapter = TypeAdapter(HttpUrl)
+
+DashboardPeriod = Literal["this_month", "last_month", "last_90_days", "this_year"]
 
 
 class DashboardMetric(BaseModel):
@@ -34,6 +38,56 @@ class DashboardSummary(BaseModel):
     date_to: date
     metrics: list[DashboardMetric]
     activity: list[DashboardActivity]
+
+
+class DashboardKpiCard(BaseModel):
+    key: str
+    label: str
+    value: int | str
+    raw_amount: Decimal | None = None
+    delta_percent: float | None = None
+    tone: Literal["blue", "green", "purple", "orange"]
+    sparkline: list[float] = Field(default_factory=list)
+
+
+class CategoryBreakdownItem(BaseModel):
+    category: str
+    count: int
+    percentage: float
+
+
+class TrendPoint(BaseModel):
+    label: str
+    current_amount: Decimal
+    previous_amount: Decimal
+
+
+class TopCourseItem(BaseModel):
+    course_id: UUID
+    course_code: str
+    course_title: str
+    enrolled_count: int
+    percentage: float
+
+
+class DashboardAnalytics(BaseModel):
+    period: DashboardPeriod
+    date_from: date
+    date_to: date
+    previous_from: date
+    previous_to: date
+    institute_name: str
+    institute_address: str
+    currency: str = "INR"
+    kpis: list[DashboardKpiCard]
+    total_enrolled_students: int
+    category_breakdown: list[CategoryBreakdownItem]
+    collection_trend: list[TrendPoint] | None = None
+    trend_max_amount: Decimal | None = None
+    top_courses: list[TopCourseItem]
+    recent_activities: list[DashboardActivity]
+    can_view_finance: bool
+    can_view_audit: bool
 
 
 class InstituteSettingsRead(BaseModel):
