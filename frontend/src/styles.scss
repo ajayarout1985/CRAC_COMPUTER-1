@@ -74,6 +74,18 @@ textarea {
   background: transparent;
 }
 
+/* Prevent sidebar vertical scroll */
+nav.sidebar {
+  overflow: visible;
+}
+
+/* Ensure no horizontal scroll on any dashboard-related element */
+cr-dashboard,
+cr-dashboard *,
+nav.sidebar {
+  overflow-x: hidden;
+}
+
 cr-public-shell {
   @include public-pages.styles;
 }
@@ -92,6 +104,7 @@ cr-dashboard .dashboard-page {
   margin: 0 auto;
   display: grid;
   gap: 1.25rem;
+  overflow: hidden;
 }
 
 /* Welcome Banner */

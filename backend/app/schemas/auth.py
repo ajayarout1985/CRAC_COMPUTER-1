@@ -63,3 +63,29 @@ class PasswordChangeRequest(BaseModel):
 
 class UserActiveUpdate(BaseModel):
     is_active: bool
+
+
+class UserUpdateRequest(BaseModel):
+    email: EmailStr | None = None
+    role: Role | None = None
+    is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=12, max_length=128)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("password", mode="before")
+    @classmethod
+    def blank_password_to_none(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("role")
+    @classmethod
+    def prevent_super_admin_promotion(cls, value: Role | None) -> Role | None:
+        if value is Role.SUPER_ADMIN:
+            raise ValueError("Super-admin role cannot be assigned via user management")
+        return value

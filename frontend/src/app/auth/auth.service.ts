@@ -11,7 +11,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { AuthUser, CsrfResponse, LoginCredentials, TokenResponse } from './auth.types';
+import { AuthUser, CsrfResponse, LoginCredentials, TokenResponse, UserRole } from './auth.types';
 
 const authApi = '/api/v1/auth';
 
@@ -89,8 +89,40 @@ export class AuthService {
     );
   }
 
-  listUsers(): Observable<AuthUser[]> {
-    return this.http.get<AuthUser[]>(`${authApi}/users`);
+  listUsers(offset = 0, limit = 100): Observable<AuthUser[]> {
+    return this.http.get<AuthUser[]>(`${authApi}/users`, {
+      params: { offset: String(offset), limit: String(limit) },
+    });
+  }
+
+  createUser(payload: {
+    email: string;
+    password: string;
+    role: UserRole;
+  }): Observable<AuthUser> {
+    return this.http.post<AuthUser>(`${authApi}/users`, payload);
+  }
+
+  updateUser(
+    userId: string,
+    payload: {
+      email?: string;
+      role?: UserRole;
+      is_active?: boolean;
+      password?: string | null;
+    },
+  ): Observable<AuthUser> {
+    return this.http.patch<AuthUser>(`${authApi}/users/${userId}`, payload);
+  }
+
+  setUserActive(userId: string, isActive: boolean): Observable<AuthUser> {
+    return this.http.patch<AuthUser>(`${authApi}/users/${userId}/active`, {
+      is_active: isActive,
+    });
+  }
+
+  deleteUser(userId: string): Observable<void> {
+    return this.http.delete<void>(`${authApi}/users/${userId}`);
   }
 
   logout(): Observable<void> {

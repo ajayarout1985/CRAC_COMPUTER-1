@@ -31,6 +31,7 @@ from app.schemas.auth import (
     UserActiveUpdate,
     UserCreateRequest,
     UserRead,
+    UserUpdateRequest,
 )
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -385,3 +386,104 @@ def set_user_active(
     db.commit()
     db.refresh(user)
     return user
+
+
+@router.patch("/users/{user_id}", response_model=UserRead)
+def update_user(
+    user_id: UUID,
+    body: UserUpdateRequest,
+    db: DbSession,
+    actor: SuperAdmin,
+) -> User:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User was not found.")
+
+    if user.id == actor.id:
+        if body.is_active is False:
+            raise HTTPException(
+                status_code=409, detail="You cannot deactivate your own account."
+            )
+        if body.role is not None and body.role.value != user.role:
+            raise HTTPException(
+                status_code=409, detail="You cannot change your own role."
+            )
+    elif Role(user.role) is Role.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=403, detail="Another super-admin account cannot be modified here."
+        )
+
+    revoke_sessions = False
+    if body.email is not None and body.email != user.email:
+        user.email = str(body.email).lower()
+    if body.role is not None and body.role.value != user.role:
+        user.role = body.role.value
+        revoke_sessions = True
+    if body.is_active is not None and body.is_active != user.is_active:
+        user.is_active = body.is_active
+        if not body.is_active:
+            revoke_sessions = True
+    if body.password is not None:
+        user.password_hash = hash_password(body.password)
+        user.password_changed_at = datetime.now(UTC)
+        revoke_sessions = True
+
+    try:
+        db.flush()
+        db.add(
+            AuditLog(
+                actor_id=actor.id,
+                action="user.account.updated",
+                entity_type="user",
+                entity_id=user.id,
+                summary=f"Account updated ({user.email})",
+            )
+        )
+        if revoke_sessions:
+            db.execute(
+                update(RefreshSession)
+                .where(
+                    RefreshSession.user_id == user.id,
+                    RefreshSession.revoked_at.is_(None),
+                )
+                .values(revoked_at=datetime.now(UTC))
+            )
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409, detail="An account with this email already exists."
+        ) from None
+    db.refresh(user)
+    return user
+
+
+@router.delete("/users/{user_id}", status_code=204)
+def delete_user(
+    user_id: UUID,
+    db: DbSession,
+    actor: SuperAdmin,
+) -> Response:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User was not found.")
+    if user.id == actor.id:
+        raise HTTPException(status_code=409, detail="You cannot delete your own account.")
+    if Role(user.role) is Role.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=403, detail="Super-admin accounts cannot be deleted."
+        )
+
+    email = user.email
+    db.delete(user)
+    db.add(
+        AuditLog(
+            actor_id=actor.id,
+            action="user.account.deleted",
+            entity_type="user",
+            entity_id=user_id,
+            summary=f"Account deleted ({email})",
+        )
+    )
+    db.commit()
+    return Response(status_code=204)

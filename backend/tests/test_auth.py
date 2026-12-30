@@ -404,3 +404,112 @@ def test_bootstrap_super_admin_is_one_time_and_password_is_never_returned(
                 "second.admin@example.org",
                 "Second-AdminPassphrase-2034",
             )
+
+
+@pytest.mark.anyio
+async def test_super_admin_can_update_and_delete_users_with_guards(
+    auth_context,
+) -> None:
+    app, session_factory = auth_context
+    password_hash = hash_password(TEST_PASSWORD)
+    super_admin = seed_user(
+        session_factory,
+        Role.SUPER_ADMIN,
+        "owner.crud@example.org",
+        password_hash,
+    )
+    target = seed_user(
+        session_factory,
+        Role.TEACHER,
+        "editme@example.org",
+        password_hash,
+    )
+    duplicate = seed_user(
+        session_factory,
+        Role.STUDENT,
+        "taken@example.org",
+        password_hash,
+    )
+    regular_admin = seed_user(
+        session_factory,
+        Role.ADMIN,
+        "admin.crud@example.org",
+        password_hash,
+    )
+
+    async with await new_client(app) as client:
+        owner_token = (
+            await client.post(
+                f"{AUTH_BASE}/login",
+                json={"email": super_admin.email, "password": TEST_PASSWORD},
+            )
+        ).json()["access_token"]
+        admin_token = (
+            await client.post(
+                f"{AUTH_BASE}/login",
+                json={"email": regular_admin.email, "password": TEST_PASSWORD},
+            )
+        ).json()["access_token"]
+
+        # Non-super-admin cannot update or delete
+        forbidden_patch = await client.patch(
+            f"{AUTH_BASE}/users/{target.id}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"role": Role.ACCOUNTANT.value},
+        )
+        forbidden_delete = await client.delete(
+            f"{AUTH_BASE}/users/{target.id}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+
+        # Duplicate email rejected
+        dup_patch = await client.patch(
+            f"{AUTH_BASE}/users/{target.id}",
+            headers={"Authorization": f"Bearer {owner_token}"},
+            json={"email": duplicate.email},
+        )
+
+        # Valid update of email, role, password
+        updated = await client.patch(
+            f"{AUTH_BASE}/users/{target.id}",
+            headers={"Authorization": f"Bearer {owner_token}"},
+            json={
+                "email": "edited@example.org",
+                "role": Role.ACCOUNTANT.value,
+                "password": "Updated-AccountPass-2035",
+            },
+        )
+        new_login = await client.post(
+            f"{AUTH_BASE}/login",
+            json={
+                "email": "edited@example.org",
+                "password": "Updated-AccountPass-2035",
+            },
+        )
+
+        # Self delete blocked
+        self_delete = await client.delete(
+            f"{AUTH_BASE}/users/{super_admin.id}",
+            headers={"Authorization": f"Bearer {owner_token}"},
+        )
+
+        # Valid delete removes user
+        deleted = await client.delete(
+            f"{AUTH_BASE}/users/{target.id}",
+            headers={"Authorization": f"Bearer {owner_token}"},
+        )
+        after_list = await client.get(
+            f"{AUTH_BASE}/users",
+            headers={"Authorization": f"Bearer {owner_token}"},
+        )
+
+    assert forbidden_patch.status_code == 403
+    assert forbidden_delete.status_code == 403
+    assert dup_patch.status_code == 409
+    assert updated.status_code == 200
+    assert updated.json()["email"] == "edited@example.org"
+    assert updated.json()["role"] == Role.ACCOUNTANT.value
+    assert new_login.status_code == 200
+    assert self_delete.status_code == 409
+    assert deleted.status_code == 204
+    assert all(u["id"] != str(target.id) for u in after_list.json())
