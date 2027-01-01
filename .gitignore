@@ -15,6 +15,10 @@ dist/
 .angular/
 coverage/
 
+# Local Windows installer build outputs
+installer/build/
+installer/dist/
+
 # Secrets and local data
 .env
 .env.*

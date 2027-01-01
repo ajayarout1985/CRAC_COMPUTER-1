@@ -38,3 +38,12 @@ The public Angular site includes institute information, API-managed courses,
 admissions enquiries, certificate verification, contact, privacy and terms
 pages. Official contact details, course content and legal policies must be
 configured or reviewed by the institute before production.
+
+## Local Windows installer
+
+Build a user-scoped setup executable with
+[the installer scripts](./installer/README.md). The build uses the Windows
+IExpress utility and packages the production Angular build with the FastAPI
+backend source. The target machine needs Python 3.12+ and internet access to
+install backend packages; application data is kept separately under
+`%LOCALAPPDATA%\CRAC COMPUTER\data`.
