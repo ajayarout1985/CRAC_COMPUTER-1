@@ -395,6 +395,20 @@ async def test_partial_payments_over_allocation_idempotency_and_reconciliation(
         assert Decimal(report["net_collections"]) == Decimal("650.00")
         assert Decimal(report["total_outstanding_all_plans"]) == Decimal("350.00")
 
+        dashboard = await client.get(
+            f"{BASE}/dashboard/analytics",
+            params={"period": "this_month"},
+            headers=_headers(adm_tok),
+        )
+        assert dashboard.status_code == 200
+        collection_card = next(
+            card
+            for card in dashboard.json()["kpis"]
+            if card["key"] == "total_collections"
+        )
+        assert collection_card["value"] == "₹650"
+        assert collection_card["gross_value"] == "₹750"
+
         # SQLAlchemy immutability guard prevents updating/deleting posted Payment
         with sessions() as db:
             row = db.get(Payment, UUID(p1_data["id"]))

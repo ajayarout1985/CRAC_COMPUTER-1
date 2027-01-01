@@ -45,6 +45,7 @@ class DashboardKpiCard(BaseModel):
     label: str
     value: int | str
     raw_amount: Decimal | None = None
+    gross_value: str | None = None
     delta_percent: float | None = None
     tone: Literal["blue", "green", "purple", "orange"]
     sparkline: list[float] = Field(default_factory=list)

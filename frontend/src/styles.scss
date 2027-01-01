@@ -186,6 +186,7 @@ cr-dashboard .metric-icon-wrap.blue { background: rgb(37 99 235 / 14%); color: #
 cr-dashboard .metric-icon-wrap.green { background: rgb(22 163 74 / 14%); color: #15803d; }
 cr-dashboard .metric-icon-wrap.purple { background: rgb(124 58 237 / 14%); color: #6d28d9; font-size: 1.55rem; font-weight: 800; }
 cr-dashboard .metric-icon-wrap.orange { background: rgb(234 88 12 / 14%); color: #c2410c; }
+cr-dashboard .metric-icon-svg { display: block; width: 1.75rem; height: 1.75rem; flex: 0 0 auto; overflow: visible; }
 
 cr-dashboard .metric-info { flex: 1; min-width: 0; display: grid; gap: 0.18rem; z-index: 1; }
 cr-dashboard .metric-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; }
@@ -195,8 +196,9 @@ cr-dashboard .metric-trend.positive { color: #15803d; background: rgb(22 163 74 
 cr-dashboard .metric-trend.negative { color: #b91c1c; background: rgb(185 28 28 / 12%); }
 cr-dashboard .metric-trend.neutral { color: #475569; background: rgb(100 116 139 / 14%); }
 cr-dashboard .metric-label { font-size: 0.82rem; color: #334155; font-weight: 600; }
+cr-dashboard .metric-gross { color: #475569; font-size: 0.72rem; font-weight: 650; }
 
-cr-dashboard .kpi-spark-svg { position: absolute; right: 0; bottom: 0; width: 58%; height: 2.35rem; pointer-events: none; opacity: 0.75; }
+cr-dashboard .kpi-spark-svg { position: absolute; right: 0.8rem; bottom: 0.65rem; width: 4.25rem; height: 1.25rem; pointer-events: none; opacity: 0.55; }
 cr-dashboard .spark-area.blue { fill: rgb(37 99 235 / 16%); }
 cr-dashboard .spark-line.blue { stroke: #2563eb; }
 cr-dashboard .spark-area.green { fill: rgb(22 163 74 / 16%); }

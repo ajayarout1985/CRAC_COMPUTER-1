@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import DbSession, get_current_user, require_roles
 from app.core.config import settings
 from app.models.attendance import AttendanceRecord, AttendanceSession
-from app.models.finance import Payment, PaymentAdjustment
+from app.models.finance import Payment
 from app.models.public import AuditLog, Certificate, Course, Enquiry, InstituteSetting
 from app.models.student import Batch, BatchStudent, StudentProfile, TeacherProfile
 from app.models.user import Role, User
@@ -30,6 +30,7 @@ from app.schemas.management import (
     TopCourseItem,
     TrendPoint,
 )
+from app.services.collection_totals import collection_totals
 
 router = APIRouter(tags=["management"])
 AdminUser = Annotated[
@@ -153,24 +154,6 @@ def _format_inr(amount: Decimal) -> str:
     if frac_str == "00":
         return f"{sign}₹{whole_fmt}"
     return f"{sign}₹{whole_fmt}.{frac_str}"
-
-
-def _net_collections(db: Session, start: date, end: date) -> Decimal:
-    start_dt = _as_utc(start)
-    end_dt = _as_utc(end, end=True)
-    gross = db.scalar(
-        select(func.coalesce(func.sum(Payment.amount), 0)).where(
-            Payment.paid_at >= start_dt,
-            Payment.paid_at < end_dt,
-        )
-    ) or Decimal("0.00")
-    adjustments = db.scalar(
-        select(func.coalesce(func.sum(PaymentAdjustment.amount), 0)).where(
-            PaymentAdjustment.occurred_at >= start_dt,
-            PaymentAdjustment.occurred_at < end_dt,
-        )
-    ) or Decimal("0.00")
-    return (Decimal(gross) - Decimal(adjustments)).quantize(Decimal("0.01"))
 
 
 def _bucket_counts(
@@ -446,16 +429,20 @@ def dashboard_analytics(
             db, Course.created_at, cur_buckets, Course.status == "active"
         )
 
-        net_cur = _net_collections(db, start, end)
-        net_prev = _net_collections(db, prev_start, prev_end)
+        gross_cur, _, net_cur = collection_totals(db, start_dt, end_dt)
+        _, _, net_prev = collection_totals(db, prev_start_dt, prev_end_dt)
         trend_points: list[TrendPoint] = []
         finance_spark: list[float] = []
         max_amt = Decimal("0.00")
         for idx, ((cb_start, cb_end), (pb_start, pb_end)) in enumerate(
             zip(cur_buckets, prev_buckets, strict=True)
         ):
-            cur_val = _net_collections(db, cb_start, cb_end)
-            prev_val = _net_collections(db, pb_start, pb_end)
+            cur_val = collection_totals(
+                db, _as_utc(cb_start), _as_utc(cb_end, end=True)
+            )[2]
+            prev_val = collection_totals(
+                db, _as_utc(pb_start), _as_utc(pb_end, end=True)
+            )[2]
             label = cb_start.strftime("%d %b") if long_range else f"W{idx + 1}"
             trend_points.append(
                 TrendPoint(
@@ -540,6 +527,7 @@ def dashboard_analytics(
                 label="Total Collections",
                 value=_format_inr(net_cur),
                 raw_amount=net_cur,
+                gross_value=_format_inr(gross_cur),
                 delta_percent=_delta_percent(net_cur, net_prev),
                 tone="purple",
                 sparkline=finance_spark,

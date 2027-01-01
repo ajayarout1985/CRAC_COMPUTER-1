@@ -65,7 +65,7 @@ describe('DashboardComponent', () => {
           kpis: [
             { key: 'total_students', label: 'Total Students', value: 14, raw_amount: null, delta_percent: 25, tone: 'blue', sparkline: [2, 4, 3, 5] },
             { key: 'courses_offered', label: 'Courses Offered', value: 3, raw_amount: null, delta_percent: 0, tone: 'green', sparkline: [1, 1, 0, 1] },
-            { key: 'total_collections', label: 'Total Collections', value: '₹12,500', raw_amount: '12500.00', delta_percent: 18.2, tone: 'purple', sparkline: [2000, 3500, 4000, 3000] },
+            { key: 'total_collections', label: 'Total Collections', value: '₹12,500', raw_amount: '12500.00', gross_value: '₹15,000', delta_percent: 18.2, tone: 'purple', sparkline: [2000, 3500, 4000, 3000] },
             { key: 'certificates_issued', label: 'Certificates Issued', value: 4, raw_amount: null, delta_percent: null, tone: 'orange', sparkline: [0, 1, 2, 1] },
           ],
           total_enrolled_students: 10,
@@ -94,10 +94,25 @@ describe('DashboardComponent', () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
 
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    const root = fixture.nativeElement as HTMLElement;
+    const text = root.textContent ?? '';
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('.metric-card'));
+    expect(cards).toHaveLength(4);
+    expect(
+      cards.map((card) =>
+        card.querySelector('svg.metric-icon-svg')?.getAttribute('viewBox'),
+      ),
+    ).toEqual(['0 0 24 24', '0 0 24 24', '0 0 24 24', '0 0 24 24']);
+    expect(
+      cards.map((card) =>
+        card.querySelector('svg.kpi-spark-svg')?.getAttribute('preserveAspectRatio'),
+      ),
+    ).toEqual(Array(4).fill('xMidYMid meet'));
     expect(text).toContain('Total Students');
     expect(text).toContain('14');
     expect(text).toContain('₹12,500');
+    expect(text).toContain('Net Collected');
+    expect(text).toContain('Gross: ₹15,000');
     expect(text).toContain('Programming');
     expect(text).toContain('60%');
     expect(text).toContain('Fee Collection Trend');

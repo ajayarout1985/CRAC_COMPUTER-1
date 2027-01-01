@@ -1,6 +1,6 @@
 """Phase 10 tests: date boundaries, refunds/reversals, cross-report reconciliation, CSV/PDF exports, RBAC."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -65,6 +65,10 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
         acc_tok = await _login(client, accountant)
         t_tok = await _login(client, teacher)
         s_tok = await _login(client, student_user)
+        today = datetime.now(UTC).date()
+        pay_start_date = today - timedelta(days=2)
+        pay_end_date = today - timedelta(days=1)
+        pay_outside_date = today - timedelta(days=3)
 
         # Create 2 courses, 2 batches, 1 student enrolled in both
         c1 = (
@@ -188,7 +192,7 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
             )
         ).json()
 
-        # Payment at exact start boundary (2026-01-10T00:00:00Z) — IN range [Jan 10..Jan 11]
+        # Payment at exact start boundary — IN the two-day report window.
         pay_start = (
             await client.post(
                 f"{BASE}/payments",
@@ -197,14 +201,14 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
                     "amount": "400.00",
                     "payment_method": "upi",
                     "reference_number": "UTR-START",
-                    "paid_at": "2026-01-10T00:00:00Z",
+                    "paid_at": f"{pay_start_date.isoformat()}T00:00:00Z",
                     "allocations": [{"installment_id": p1_plan["installments"][0]["id"], "amount": "400.00"}],
                 },
                 headers=_headers(acc_tok),
             )
         ).json()
 
-        # Payment at exact end boundary (2026-01-11T23:59:59Z) — IN range [Jan 10..Jan 11]
+        # Payment at the end of the next day — IN the two-day report window.
         pay_end = (
             await client.post(
                 f"{BASE}/payments",
@@ -212,14 +216,14 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
                     "enrolment_id": e2["id"],
                     "amount": "300.00",
                     "payment_method": "cash",
-                    "paid_at": "2026-01-11T23:59:59Z",
+                    "paid_at": f"{pay_end_date.isoformat()}T23:59:59Z",
                     "allocations": [{"installment_id": p2_plan["installments"][0]["id"], "amount": "300.00"}],
                 },
                 headers=_headers(acc_tok),
             )
         ).json()
 
-        # Payment OUTSIDE boundary (2026-01-09T23:59:59Z) — EXCLUDED from [Jan 10..Jan 11]
+        # Payment before the window — EXCLUDED from the two-day report.
         await client.post(
             f"{BASE}/payments",
             json={
@@ -227,13 +231,13 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
                 "amount": "200.00",
                 "payment_method": "bank_transfer",
                 "reference_number": "NEFT-OUT",
-                "paid_at": "2026-01-09T23:59:59Z",
+                "paid_at": f"{pay_outside_date.isoformat()}T23:59:59Z",
                 "allocations": [{"installment_id": p1_plan["installments"][1]["id"], "amount": "200.00"}],
             },
             headers=_headers(acc_tok),
         )
 
-        # Refund 100.00 against pay_start (occurs TODAY, so outside Jan 10-11 range, inside wide range)
+        # Refund occurs today, so it is outside the two-day window but inside the wide range.
         adj = await client.post(
             f"{BASE}/payments/{pay_start['id']}/adjustments",
             json={
@@ -247,11 +251,14 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
         assert adj.status_code == 201
         assert pay_end["payment_method"] == "cash"
 
-        # 1) Exact date-boundary check: Jan 10..Jan 11 includes ONLY 400 + 300 = 700
+        # 1) Exact boundary check includes ONLY the 400 + 300 payments.
         daily_win = (
             await client.get(
                 f"{BASE}/reports/collections/daily",
-                params={"date_from": "2026-01-10", "date_to": "2026-01-11"},
+                params={
+                    "date_from": pay_start_date.isoformat(),
+                    "date_to": pay_end_date.isoformat(),
+                },
                 headers=_headers(acc_tok),
             )
         ).json()
@@ -261,8 +268,11 @@ async def test_reports_reconciliation_date_boundaries_refunds_and_exports(
         assert Decimal(daily_win["totals"]["net_collections"]) == Decimal("700.00")
         assert len(daily_win["rows"]) == 2
 
-        # 2) Wide range including refund (2026-01-01..2026-12-31): gross 900 - refund 100 = net 800
-        wide_params = {"date_from": "2026-01-01", "date_to": "2026-12-31"}
+        # 2) Wide range includes all three payments and the refund: gross 900 - refund 100 = net 800.
+        wide_params = {
+            "date_from": pay_outside_date.isoformat(),
+            "date_to": today.isoformat(),
+        }
         daily_all = (
             await client.get(
                 f"{BASE}/reports/collections/daily",

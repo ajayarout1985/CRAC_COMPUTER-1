@@ -29,6 +29,7 @@ export interface DashboardKpiCard {
   label: string;
   value: number | string;
   raw_amount: string | number | null;
+  gross_value?: string | null;
   delta_percent: number | null;
   tone: 'blue' | 'green' | 'purple' | 'orange';
   sparkline: number[];

@@ -425,7 +425,8 @@ export class FeesManageComponent implements OnInit {
 
   loadReport(): void {
     const today = new Date();
-    const from = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
+    const month = String(today.getUTCMonth() + 1).padStart(2, '0');
+    const from = `${today.getUTCFullYear()}-${month}-01`;
     const to = today.toISOString().slice(0, 10);
     this.finance.getReportSummary(from, to).subscribe({
       next: (r) => {

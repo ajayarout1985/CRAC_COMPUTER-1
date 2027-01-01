@@ -67,7 +67,7 @@ interface GradingRow {
             <select formControlName="batch_id">
               <option value="">All accessible batches</option>
               @for (b of batches; track b.id) {
-                <option [value]="b.id">{{ b.code }} — {{ b.name }}</option>
+                <option [value]="b.id">{{ b.code }} — {{ b.name }}{{ b.teacher ? ' · ' + b.teacher.full_name : '' }}</option>
               }
             </select>
           </label>
@@ -87,7 +87,7 @@ interface GradingRow {
                   <select formControlName="batch_id" (change)="loadRosterForNewSession()">
                     <option value="">Select batch</option>
                     @for (b of batches; track b.id) {
-                      <option [value]="b.id">{{ b.code }} — {{ b.name }}</option>
+                      <option [value]="b.id">{{ b.code }} — {{ b.name }}{{ b.teacher ? ' · ' + b.teacher.full_name : '' }}</option>
                     }
                   </select>
                 </label>
@@ -200,7 +200,7 @@ interface GradingRow {
                   <select formControlName="batch_id">
                     <option value="">Select batch</option>
                     @for (b of batches; track b.id) {
-                      <option [value]="b.id">{{ b.code }} — {{ b.name }}</option>
+                      <option [value]="b.id">{{ b.code }} — {{ b.name }}{{ b.teacher ? ' · ' + b.teacher.full_name : '' }}</option>
                     }
                   </select>
                 </label>

@@ -120,14 +120,24 @@ const BAR_COLORS = ['blue', 'green', 'orange', 'purple-bar'];
         <!-- KPI Cards -->
         <div class="metrics-grid" [class.refreshing]="loading">
           @for (card of analytics.kpis; track card.key) {
-            <article class="metric-card" [class]="'tone-' + card.tone">
-              <div class="metric-icon-wrap" [class]="card.tone" aria-hidden="true">
+            <article [class]="'metric-card tone-' + card.tone">
+              <div [class]="'metric-icon-wrap ' + card.tone" aria-hidden="true">
                 @switch (card.key) {
+                  @case ('total_students') {
+                    <svg class="metric-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  }
                   @case ('total_collections') {
-                    <span class="currency-symbol">&#8377;</span>
+                    <svg class="metric-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                      <text x="12" y="19" text-anchor="middle" fill="currentColor" font-size="21" font-weight="700">&#8377;</text>
+                    </svg>
                   }
                   @case ('courses_offered') {
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="metric-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                     </svg>
@@ -145,7 +155,7 @@ const BAR_COLORS = ['blue', 'green', 'orange', 'purple-bar'];
                     </svg>
                   }
                   @case ('certificates_issued') {
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="metric-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="4" width="18" height="14" rx="2" />
                       <circle cx="12" cy="11" r="2.5" />
                       <path d="M9 18l-1 4 4-2 4 2-1-4" />
@@ -197,11 +207,14 @@ const BAR_COLORS = ['blue', 'green', 'orange', 'purple-bar'];
                     </span>
                   }
                 </div>
-                <span class="metric-label">{{ card.label }}</span>
+                <span class="metric-label">{{ card.key === 'total_collections' ? 'Net Collected' : card.label }}</span>
+                @if (card.key === 'total_collections' && card.gross_value) {
+                  <small class="metric-gross">Gross: {{ card.gross_value }}</small>
+                }
               </div>
 
               @if (hasSparkline(card)) {
-                <svg class="kpi-spark-svg" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+                <svg class="kpi-spark-svg" viewBox="0 0 120 36" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                   <path [attr.d]="sparkAreaPath(card)" [class]="'spark-area ' + card.tone" />
                   <path [attr.d]="sparkLinePath(card)" [class]="'spark-line ' + card.tone" fill="none" stroke-width="2" />
                 </svg>

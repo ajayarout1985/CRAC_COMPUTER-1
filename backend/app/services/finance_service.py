@@ -49,6 +49,7 @@ from app.schemas.student import PaginatedResponse
 from app.services.payment_provider import get_payment_provider
 from app.services.receipt_renderer import ReceiptDocumentData, render_receipt_pdf
 from app.services.code_generator import next_code
+from app.services.collection_totals import collection_totals
 
 ZERO = Decimal("0.00")
 
@@ -1084,21 +1085,19 @@ class FinanceService:
         start = _as_utc(date_from)
         end = _as_utc(date_to, end=True)
 
-        gross_raw, pay_count = db.execute(
-            select(
-                func.coalesce(func.sum(Payment.amount), 0),
-                func.count(Payment.id),
-            ).where(Payment.paid_at >= start, Payment.paid_at < end)
-        ).one()
-        adj_raw, adj_count = db.execute(
-            select(
-                func.coalesce(func.sum(PaymentAdjustment.amount), 0),
-                func.count(PaymentAdjustment.id),
-            ).where(
+        gross, adj, net = collection_totals(db, start, end)
+        pay_count = db.scalar(
+            select(func.count(Payment.id)).where(
+                Payment.paid_at >= start,
+                Payment.paid_at < end,
+            )
+        )
+        adj_count = db.scalar(
+            select(func.count(PaymentAdjustment.id)).where(
                 PaymentAdjustment.occurred_at >= start,
                 PaymentAdjustment.occurred_at < end,
             )
-        ).one()
+        )
 
         method_rows = db.execute(
             select(
@@ -1156,15 +1155,13 @@ class FinanceService:
                 overdue_total += rem
                 overdue_count += 1
 
-        gross = quantize_money(Decimal(str(gross_raw or 0)))
-        adj = quantize_money(Decimal(str(adj_raw or 0)))
         return FinanceReportSummary(
             date_from=date_from,
             date_to=date_to,
             currency=settings.default_currency,
             gross_collections=gross,
             total_adjustments=adj,
-            net_collections=quantize_money(gross - adj),
+            net_collections=net,
             payment_count=int(pay_count or 0),
             adjustment_count=int(adj_count or 0),
             total_outstanding_all_plans=outstanding_all,
