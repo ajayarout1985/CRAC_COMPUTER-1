@@ -7,8 +7,12 @@ FastAPI service for CRAC COMPUTER. Run commands from this directory.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-sqlalchemy.txt
 ```
+
+The SQLAlchemy/PostgreSQL backend dependencies are kept separately because
+Cloudflare Python Workers use `pyproject.toml` and reject a sibling
+`requirements.txt`. The Worker environment is managed with `uv` below.
 
 Copy the repository `.env.example` to `.env` at the repository root or set
 environment variables directly. Development and tests default to SQLite;
@@ -117,3 +121,68 @@ python -m pytest
 The API is versioned under `/api/v1`; Swagger UI is at `/api/v1/docs` and
 ReDoc is at `/api/v1/redoc`. `/api/v1/health` checks database readiness and
 `/api/v1/version` reports the service and API versions.
+
+## Cloudflare D1 schema and repositories
+
+The separate Cloudflare D1 schema lives in
+`migrations/versions/d1/`; the existing Alembic Python revisions in
+`migrations/versions/` are retained and remain the source for SQLAlchemy
+deployments. The four D1 SQL files are generated from the current SQLAlchemy
+models by:
+
+```powershell
+python scripts\generate_d1_migrations.py
+```
+
+The generator was checked against the local `crac_computer.db` schema at
+Alembic revision `0009_phase9_certificates`. It intentionally omits the
+Alembic bookkeeping table. D1 migrations use SQLite-compatible SQL and store
+all currency amounts as integer paise. Use the async, prepared-statement
+repositories in `app/repositories/d1/`; do not pass a D1 binding through
+SQLAlchemy or a PostgreSQL connection URL.
+
+Apply and verify the schema only against the local Wrangler database while
+developing:
+
+```powershell
+npx wrangler d1 migrations apply crac-computer-db --local
+npx wrangler d1 execute crac-computer-db --local --command "PRAGMA foreign_key_check"
+```
+
+The D1 repository layer is not a transparent replacement for the existing
+request-scoped SQLAlchemy `Session`: API services and endpoints still use
+SQLAlchemy. Do not switch production traffic or run a remote data copy until
+the API/service integration is completed, a verified backup exists, and the
+data conversion and reconciliation procedure in
+`../docs/cloudflare-d1-migration.md` has passed. No production data was copied
+by generating or testing these schema files.
+
+## Cloudflare Worker migration (local bootstrap)
+
+`src/worker.py` is the Cloudflare Python Worker entry point and serves a
+temporary D1-backed health/version API from `app/cloudflare/d1_app.py`. It is
+deliberately separate from `app.main`: business routes still use SQLAlchemy
+and are not available through this Worker until their services are migrated
+to D1 repositories.
+
+Use Python 3.13, `uv`, and Node.js. From this directory:
+
+```powershell
+uv lock
+uv run pywrangler d1 migrations apply crac-computer-db --local
+uv run pywrangler dev
+```
+
+On Windows, if the repository drive differs from uv's default cache/runtime
+drive, set both uv directories to locations on the repository drive before
+running these commands. For example:
+
+```powershell
+$env:UV_CACHE_DIR = "D:\Temp\crac-computer-uv\cache"
+$env:UV_PYTHON_INSTALL_DIR = "D:\Temp\crac-computer-uv\python"
+```
+
+The local Worker listens on `http://localhost:8787`; check
+`/api/v1/health`, `/api/v1/version`, and `/api/v1/docs`. This does not deploy
+or modify the remote D1 database. Do not run remote migrations or deploy until
+the remaining API routes are migrated and tested.
