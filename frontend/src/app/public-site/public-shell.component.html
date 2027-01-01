@@ -28,14 +28,20 @@
         [class.open]="menuOpen"
         aria-label="Main navigation"
       >
-        <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >Home</a>
+        <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About Us</a>
         <a routerLink="/courses" routerLinkActive="active" (click)="closeMenu()">Courses</a>
-        <a routerLink="/internships" routerLinkActive="active" (click)="closeMenu()">Internships</a>
+        <a routerLink="/internships" routerLinkActive="active" (click)="closeMenu()">Internship</a>
+        <a routerLink="/admissions" routerLinkActive="active" (click)="closeMenu()">Admission</a>
+        <a routerLink="/" fragment="gallery" (click)="closeMenu()">Gallery</a>
         <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact</a>
         <a class="nav-login" routerLink="/login" (click)="closeMenu()">Student login</a>
-        <a class="button button-small" routerLink="/admissions" (click)="closeMenu()"
-          >Enquire now</a
-        >
+        <a class="button button-small nav-staff" routerLink="/login" (click)="closeMenu()">Staff login</a>
       </nav>
     </div>
   </header>

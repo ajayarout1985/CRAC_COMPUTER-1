@@ -1,4 +1,5 @@
 @use './app/public-site/public-pages.component' as public-pages;
+@use './app/public-site/home-public.styles' as home-public;
 
 :root {
   --cr-navy-dark: #071e46;
@@ -40,7 +41,7 @@ html,
 body {
   min-height: 100%;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: var(--cr-text);
   background: var(--cr-bg);
@@ -89,6 +90,8 @@ nav.sidebar {
 cr-public-shell {
   @include public-pages.styles;
 }
+
+@include home-public.styles;
 
 /* =====================================================================
    Global App-Shell Theme Overrides (pure CSS, zero TS edits)

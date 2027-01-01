@@ -8,6 +8,7 @@ import { PageMetaService } from './page-meta.service';
   selector: 'cr-home',
   imports: [RouterLink, TitleCasePipe],
   templateUrl: './home.component.html',
+  styleUrl: './home.component.css',
 })
 export class HomeComponent implements OnInit {
   private readonly api = inject(PublicApiService);

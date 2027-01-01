@@ -1,21 +1,50 @@
 .login-page {
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 1.5rem;
   background:
-    radial-gradient(circle at 18% 18%, rgb(255 210 31 / 18%), transparent 30%),
-    linear-gradient(125deg, #071e46 0%, #0e3885 55%, #1456d9 100%);
+    radial-gradient(circle at 18% 18%, rgb(255 202 5 / 17%), transparent 30%),
+    radial-gradient(ellipse at 83% 70%, rgb(18 89 189 / 68%), transparent 43%),
+    linear-gradient(115deg, #031b50, #063783 58%, #0757bd);
+  overflow: hidden;
+}
+
+.login-page::before,
+.login-page::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.login-page::before {
+  top: -220px;
+  right: -80px;
+  width: 500px;
+  height: 500px;
+}
+
+.login-page::after {
+  bottom: -280px;
+  left: -110px;
+  width: 480px;
+  height: 480px;
+  border: 24px solid rgb(255 202 5 / 12%);
 }
 
 .login-card {
   width: min(100%, 28rem);
   padding: clamp(1.75rem, 5vw, 2.5rem);
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-top: 5px solid var(--cr-yellow);
-  border-radius: 1.15rem;
+  border: 1px solid #dce7f8;
+  border-top: 5px solid #ffca05;
+  border-radius: 1.35rem;
   background: #fff;
-  box-shadow: 0 24px 60px rgb(4 16 40 / 35%);
+  box-shadow: 0 24px 60px rgb(0 12 53 / 36%);
 }
 
 .login-brand {
