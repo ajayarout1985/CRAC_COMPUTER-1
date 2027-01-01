@@ -18,7 +18,6 @@ from app.models import (
     Batch,
     BatchStudent,
     FeePlan,
-    FinancialSequence,
     Installment,
     InstituteSetting,
     Payment,
@@ -49,6 +48,7 @@ from app.schemas.finance import (
 from app.schemas.student import PaginatedResponse
 from app.services.payment_provider import get_payment_provider
 from app.services.receipt_renderer import ReceiptDocumentData, render_receipt_pdf
+from app.services.code_generator import next_code
 
 ZERO = Decimal("0.00")
 
@@ -73,18 +73,12 @@ def _audit(
 
 
 def _next_number(db: Session, prefix: str, year: int) -> str:
-    key = f"{prefix}-{year}"
-    seq = db.scalar(
-        select(FinancialSequence).where(FinancialSequence.key == key).with_for_update()
-    )
-    if seq is None:
-        seq = FinancialSequence(key=key, last_value=1)
-        db.add(seq)
-        db.flush()
-    else:
-        seq.last_value += 1
-        db.flush()
-    return f"{prefix}-{year}-{seq.last_value:06d}"
+    columns = {
+        "PAY": Payment.payment_number,
+        "REC": Receipt.receipt_number,
+        "ADJ": PaymentAdjustment.adjustment_number,
+    }
+    return next_code(db, prefix, year, columns[prefix])
 
 
 def _total_pages(total: int, page_size: int) -> int:

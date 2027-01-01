@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+import re
 from typing import Any
 
 import pytest
@@ -190,6 +191,89 @@ async def test_course_crud_archive_rules_and_permissions(auth_context) -> None:
         )
         assert restored.status_code == 200
         assert restored.json()["status"] == "active"
+
+
+@pytest.mark.anyio
+async def test_create_generates_unique_crac_identifiers_for_academic_records(
+    auth_context,
+) -> None:
+    app, sessions = auth_context
+    admin = _seed_user(sessions, Role.ADMIN)
+
+    async with _client(app) as client:
+        token = await _login(client, admin)
+        headers = _headers(token)
+
+        course_payload = _course_payload()
+        course_payload.pop("code")
+        course = await client.post(
+            f"{BASE}/courses", json=course_payload, headers=headers
+        )
+        assert course.status_code == 201
+        course_code = course.json()["code"]
+        assert re.fullmatch(r"CRS-CRAC-\d{4}-000001", course_code)
+
+        second_course_payload = _course_payload(title="Office Productivity")
+        second_course_payload.pop("code")
+        second_course = await client.post(
+            f"{BASE}/courses", json=second_course_payload, headers=headers
+        )
+        assert second_course.status_code == 201
+        assert re.fullmatch(r"CRS-CRAC-\d{4}-000002", second_course.json()["code"])
+
+        student_codes = []
+        for name, phone in (("Asha Das", "9876543001"), ("Riya Sen", "9876543002")):
+            student_payload = _student_payload("unused", name, phone)
+            student_payload.pop("admission_number")
+            response = await client.post(
+                f"{BASE}/students", json=student_payload, headers=headers
+            )
+            assert response.status_code == 201
+            student_codes.append(response.json()["admission_number"])
+        assert re.fullmatch(r"ADM-CRAC-\d{4}-000001", student_codes[0])
+        assert re.fullmatch(r"ADM-CRAC-\d{4}-000002", student_codes[1])
+
+        teacher = await client.post(
+            f"{BASE}/teachers",
+            json={
+                "full_name": "Priya Nair",
+                "phone": "9876543003",
+                "joining_date": "2026-01-01",
+            },
+            headers=headers,
+        )
+        assert teacher.status_code == 201
+        assert re.fullmatch(
+            r"TCH-CRAC-\d{4}-000001", teacher.json()["employee_code"]
+        )
+
+        staff = await client.post(
+            f"{BASE}/staff",
+            json={
+                "full_name": "Kiran Patel",
+                "phone": "9876543004",
+                "joining_date": "2026-01-01",
+            },
+            headers=headers,
+        )
+        assert staff.status_code == 201
+        assert re.fullmatch(
+            r"STF-CRAC-\d{4}-000001", staff.json()["employee_code"]
+        )
+
+        batch = await client.post(
+            f"{BASE}/batches",
+            json={
+                "name": "Morning Batch",
+                "course_id": course.json()["id"],
+                "start_date": "2026-02-01",
+                "end_date": "2026-06-01",
+                "schedule": "Mon-Wed",
+            },
+            headers=headers,
+        )
+        assert batch.status_code == 201
+        assert re.fullmatch(r"BAT-CRAC-\d{4}-000001", batch.json()["code"])
 
 
 @pytest.mark.anyio

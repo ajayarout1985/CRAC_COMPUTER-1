@@ -70,7 +70,7 @@ import { PaginationComponent } from './pagination.component';
       </form>
 
       @if (showForm) {
-        <section class="panel" aria-labelledby="batch-form-heading">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="batch-form-heading">
           <h2 id="batch-form-heading">{{ editingId ? 'Edit batch' : 'Create batch' }}</h2>
           @if (formError) {
             <p class="notice error" role="alert">{{ formError }}</p>
@@ -78,8 +78,8 @@ import { PaginationComponent } from './pagination.component';
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="form-grid">
               <label>
-                Batch code *
-                <input formControlName="code" placeholder="e.g. DCA-2026-M1" />
+                Batch code
+                <input formControlName="code" placeholder="Generated automatically on save" readonly />
               </label>
               <label>
                 Batch name *
@@ -321,7 +321,7 @@ export class BatchesManageComponent implements OnInit {
   });
 
   readonly form = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.minLength(2)]],
+    code: [''],
     name: ['', [Validators.required, Validators.minLength(2)]],
     course_id: [''],
     teacher_id: [''],
@@ -460,7 +460,7 @@ export class BatchesManageComponent implements OnInit {
     this.saving = true;
     this.formError = '';
     const basePayload = {
-      code: v.code.trim(),
+      code: v.code.trim() || null,
       name: v.name.trim(),
       teacher_id: v.teacher_id || null,
       start_date: v.start_date,

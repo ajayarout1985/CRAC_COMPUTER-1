@@ -1,6 +1,7 @@
 """Phase 9 tests: templates, preview, unique cert #, PDF creation, revoke/reissue audit, public minimization, IDOR."""
 
 from pathlib import Path
+import re
 from typing import Any
 from uuid import UUID
 
@@ -201,6 +202,9 @@ async def test_certificate_lifecycle_pdf_revocation_reissue_and_idor(
         assert issued.status_code == 200
         issued_data = issued.json()
         assert issued_data["status"] == "issued"
+        assert re.fullmatch(
+            r"CERT-CRAC-\d{4}-000001", issued_data["certificate_number"]
+        )
         assert issued_data["has_pdf"] is True
         assert "verification_token_hash" not in issued_data
         token1 = issued_data["verification_token"]
@@ -300,6 +304,9 @@ async def test_certificate_lifecycle_pdf_revocation_reissue_and_idor(
         assert reissued.status_code == 200
         r_data = reissued.json()
         assert r_data["certificate_number"] != issued_data["certificate_number"]
+        assert re.fullmatch(
+            r"CERT-CRAC-\d{4}-000002", r_data["certificate_number"]
+        )
         assert r_data["reissued_from_id"] == cert_id
         assert r_data["grade"] == "A+"
         token2 = r_data["verification_token"]

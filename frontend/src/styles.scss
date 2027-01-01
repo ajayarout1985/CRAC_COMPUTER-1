@@ -60,6 +60,32 @@ textarea {
   outline-offset: 2px;
 }
 
+body:has(.entry-modal) {
+  overflow: hidden;
+}
+
+body:has(.entry-modal)::before {
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  background: rgb(3 18 48 / 62%);
+  content: "";
+}
+
+.entry-modal {
+  position: fixed !important;
+  z-index: 1000 !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: min(52rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: 0 !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 24px 70px rgb(0 12 53 / 35%);
+}
+
 /* Smooth slim scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

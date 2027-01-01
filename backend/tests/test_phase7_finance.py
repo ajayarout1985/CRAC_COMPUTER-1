@@ -2,6 +2,7 @@
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+import re
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -275,7 +276,11 @@ async def test_partial_payments_over_allocation_idempotency_and_reconciliation(
         )
         assert p1.status_code == 201
         p1_data = p1.json()
+        assert re.fullmatch(r"PAY-CRAC-\d{4}-000001", p1_data["payment_number"])
         assert p1_data["receipt"] is not None
+        assert re.fullmatch(
+            r"REC-CRAC-\d{4}-000001", p1_data["receipt"]["receipt_number"]
+        )
         assert Decimal(p1_data["receipt"]["balance_after_payment"]) == Decimal("750.00")
 
         # Duplicate request with same Idempotency-Key & payload returns original (no double charge)
@@ -358,6 +363,10 @@ async def test_partial_payments_over_allocation_idempotency_and_reconciliation(
             headers=_headers(adm_tok),
         )
         assert adj_ok.status_code == 201
+        assert re.fullmatch(
+            r"ADJ-CRAC-\d{4}-000001",
+            adj_ok.json()["adjustments"][0]["adjustment_number"],
+        )
 
         # Reconcile fee plan, installments, and reports
         plan_after = (

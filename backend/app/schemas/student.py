@@ -186,7 +186,7 @@ class CourseManageRead(BaseModel):
 
 
 class CourseCreate(BaseModel):
-    code: str = Field(min_length=2, max_length=32)
+    code: str | None = Field(default=None, min_length=2, max_length=32)
     slug: str | None = Field(default=None, max_length=120)
     title: str = Field(min_length=2, max_length=160)
     category: str = Field(min_length=2, max_length=80)
@@ -312,7 +312,7 @@ class StudentProfileRead(BaseModel):
 
 
 class StudentProfileCreate(BaseModel):
-    admission_number: str = Field(min_length=3, max_length=32)
+    admission_number: str | None = Field(default=None, min_length=3, max_length=32)
     full_name: str = Field(min_length=2, max_length=160)
     guardian_name: str | None = Field(default=None, max_length=160)
     date_of_birth: date | None = None
@@ -710,7 +710,7 @@ class BatchRead(BaseModel):
 
 
 class BatchCreate(BaseModel):
-    code: str = Field(min_length=2, max_length=32)
+    code: str | None = Field(default=None, min_length=2, max_length=32)
     name: str = Field(min_length=2, max_length=160)
     course_id: UUID
     teacher_id: UUID | None = None

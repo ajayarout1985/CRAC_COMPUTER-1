@@ -20,7 +20,6 @@ from app.models import (
     Certificate,
     CertificateTemplate,
     Course,
-    FinancialSequence,
     InstituteSetting,
     Role,
     StudentProfile,
@@ -44,6 +43,7 @@ from app.services.certificate_renderer import (
     render_certificate_pdf,
     resolve_certificate_pdf_path,
 )
+from app.services.code_generator import next_code
 
 DEFAULT_TITLE = "CERTIFICATE OF COMPLETION"
 DEFAULT_BODY = (
@@ -80,18 +80,7 @@ def _verification_url(token: str) -> str:
 
 
 def _next_certificate_number(db: Session, year: int) -> str:
-    key = f"CERT-{year}"
-    seq = db.scalar(
-        select(FinancialSequence).where(FinancialSequence.key == key).with_for_update()
-    )
-    if seq is None:
-        seq = FinancialSequence(key=key, last_value=1)
-        db.add(seq)
-        db.flush()
-    else:
-        seq.last_value += 1
-        db.flush()
-    return f"CERT-{year}-{seq.last_value:06d}"
+    return next_code(db, "CERT", year, Certificate.certificate_number)
 
 
 def _total_pages(total: int, page_size: int) -> int:

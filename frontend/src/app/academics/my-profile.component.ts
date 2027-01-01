@@ -65,8 +65,11 @@ import { StudentDetail, TeacherDetail } from './academics.types';
             </section>
           }
           @case ('contact') {
-            <section class="panel">
+            <section class="panel entry-modal" role="dialog" aria-modal="true" aria-label="Update contact details">
               <p class="subtitle">You may update your contact details below. Sensitive changes require admin approval.</p>
+              @if (feedback && feedbackError) {
+                <p class="notice error" role="alert">{{ feedback }}</p>
+              }
               <form [formGroup]="contactForm" (ngSubmit)="saveContact()" style="margin-top:0.75rem;">
                 <div class="form-grid">
                   <label>Phone<input type="tel" formControlName="phone" /></label>
@@ -78,6 +81,7 @@ import { StudentDetail, TeacherDetail } from './academics.types';
                 </div>
                 <div class="form-actions">
                   <button type="submit" class="btn btn-primary" [disabled]="saving">Save contact details</button>
+                  <button type="button" class="btn" (click)="tab = 'overview'">Cancel</button>
                 </div>
               </form>
             </section>
@@ -174,8 +178,17 @@ export class MyProfileComponent implements OnInit {
   }
 
   saveContact(): void {
-    if (this.contactForm.invalid || this.saving) return;
+    this.contactForm.markAllAsTouched();
+    if (this.contactForm.invalid || this.saving) {
+      if (this.contactForm.invalid) {
+        this.feedback = 'Please correct the contact details and try again.';
+        this.feedbackError = true;
+      }
+      return;
+    }
     this.saving = true;
+    this.feedback = '';
+    this.feedbackError = false;
     const v = this.contactForm.getRawValue();
     this.academics
       .updateMyStudentContact({
@@ -192,6 +205,7 @@ export class MyProfileComponent implements OnInit {
           this.saving = false;
           this.feedback = 'Contact details updated.';
           this.feedbackError = false;
+          this.tab = 'overview';
           this.cdr.markForCheck();
         },
         error: (err) => {

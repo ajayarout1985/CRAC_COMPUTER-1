@@ -98,6 +98,15 @@ active-account counts; accountants see enquiry counts; teachers and students
 see only the published-course count. Recent activity excludes personal enquiry
 details and is limited to the caller's permitted activity.
 
+Creation APIs generate identifiers when the caller omits one, using
+`PREFIX-CRAC-YEAR-INCREMENT` (for example, `ADM-CRAC-2027-000001` for an
+admission). Prefixes are `ADM`, `CRS`, `BAT`, `TCH`, `STF`, `PAY`, `REC`,
+`ADJ`, and `CERT`. Counters are database-backed and atomic per prefix/year;
+database uniqueness constraints remain the final safeguard. Existing API
+clients may continue supplying identifiers, while the management forms assign
+them automatically. Academic records use the current UTC year; payments,
+adjustments, and certificates use their effective transaction or issue year.
+
 ## Run and test
 
 ```powershell

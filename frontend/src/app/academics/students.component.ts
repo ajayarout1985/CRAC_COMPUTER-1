@@ -71,7 +71,7 @@ import { PaginationComponent } from './pagination.component';
       </form>
 
       @if (showForm) {
-        <section class="panel" aria-labelledby="student-form-heading">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="student-form-heading">
           <h2 id="student-form-heading">Register new student</h2>
           @if (formError) {
             <p class="notice error" role="alert">{{ formError }}</p>
@@ -92,8 +92,8 @@ import { PaginationComponent } from './pagination.component';
           <form [formGroup]="form" (ngSubmit)="register()">
             <div class="form-grid">
               <label>
-                Admission number *
-                <input formControlName="admission_number" placeholder="e.g. CRAC-2026-001" />
+                Admission number
+                <input formControlName="admission_number" placeholder="Generated automatically on save" readonly />
               </label>
               <label>
                 Full name *
@@ -273,7 +273,7 @@ export class StudentsManageComponent implements OnInit {
   });
 
   readonly form = this.fb.nonNullable.group({
-    admission_number: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(32)]],
+    admission_number: [''],
     full_name: ['', [Validators.required, Validators.minLength(2)]],
     guardian_name: [''],
     date_of_birth: [''],
@@ -409,7 +409,7 @@ export class StudentsManageComponent implements OnInit {
     this.formError = '';
     this.academics
       .createStudent({
-        admission_number: v.admission_number.trim(),
+        admission_number: v.admission_number.trim() || null,
         full_name: v.full_name.trim(),
         guardian_name: v.guardian_name.trim() || null,
         date_of_birth: v.date_of_birth || null,

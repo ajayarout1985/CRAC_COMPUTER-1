@@ -32,9 +32,9 @@ import { AuthUser, UserRole } from './auth.types';
       }
 
       @if (showForm) {
-        <form class="form-card" [formGroup]="userForm" (ngSubmit)="submitForm()">
+        <form class="form-card entry-modal" role="dialog" aria-modal="true" aria-labelledby="user-form-title" [formGroup]="userForm" (ngSubmit)="submitForm()">
           <div class="form-head">
-            <h2>{{ editingUser ? 'Edit user account' : 'Create new user' }}</h2>
+            <h2 id="user-form-title">{{ editingUser ? 'Edit user account' : 'Create new user' }}</h2>
             <button type="button" class="btn-ghost" (click)="closeForm()">Cancel</button>
           </div>
 

@@ -93,9 +93,15 @@ type ProfileTab =
 
         @switch (activeTab) {
           @case ('overview') {
-            <section class="panel" role="tabpanel">
+            <section
+              class="panel"
+              [class.entry-modal]="editing"
+              [attr.role]="editing ? 'dialog' : 'tabpanel'"
+              [attr.aria-modal]="editing ? 'true' : null"
+              aria-labelledby="student-overview-heading"
+            >
               <div style="display:flex;align-items:center;justify-content:space-between;">
-                <h2>Profile Overview</h2>
+                <h2 id="student-overview-heading">Profile Overview</h2>
                 @if (canEditStudent && !editing) {
                   <button type="button" class="btn btn-sm" (click)="startEdit()">Edit profile</button>
                 }
@@ -118,6 +124,9 @@ type ProfileTab =
                   }
                 </dl>
               } @else {
+                @if (feedback && feedbackError) {
+                  <p class="notice error" role="alert">{{ feedback }}</p>
+                }
                 <form [formGroup]="editForm" (ngSubmit)="saveEdit()">
                   <div class="form-grid">
                     <label>Full name *<input formControlName="full_name" /></label>
@@ -161,7 +170,10 @@ type ProfileTab =
               </div>
 
               @if (showEnrolForm) {
-                <form class="panel" style="margin-top:0.75rem;" [formGroup]="enrolForm" (ngSubmit)="enrol()">
+                <form class="panel entry-modal" role="dialog" aria-modal="true" aria-label="Enroll student in a batch" [formGroup]="enrolForm" (ngSubmit)="enrol()">
+                  @if (feedback && feedbackError) {
+                    <p class="notice error" role="alert">{{ feedback }}</p>
+                  }
                   <div class="form-grid">
                     <label class="span-all">
                       Batch *
@@ -611,7 +623,11 @@ export class StudentProfileComponent implements OnInit {
   }
 
   saveEdit(): void {
-    if (this.editForm.invalid || !this.student) return;
+    this.editForm.markAllAsTouched();
+    if (this.editForm.invalid || !this.student || this.saving) {
+      if (this.editForm.invalid) this.notify('Please correct the highlighted student details.', true);
+      return;
+    }
     this.saving = true;
     const v = this.editForm.getRawValue();
     this.academics
@@ -680,7 +696,11 @@ export class StudentProfileComponent implements OnInit {
   }
 
   enrol(): void {
-    if (this.enrolForm.invalid || !this.student) return;
+    this.enrolForm.markAllAsTouched();
+    if (this.enrolForm.invalid || !this.student || this.saving) {
+      if (this.enrolForm.invalid) this.notify('Please complete the required enrolment fields.', true);
+      return;
+    }
     const v = this.enrolForm.getRawValue();
     this.saving = true;
     this.academics

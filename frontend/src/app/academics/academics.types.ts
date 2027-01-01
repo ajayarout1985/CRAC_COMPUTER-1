@@ -108,7 +108,7 @@ export interface CourseManage {
 }
 
 export interface CoursePayload {
-  code: string;
+  code?: string | null;
   slug?: string | null;
   title: string;
   category: string;
@@ -156,7 +156,7 @@ export interface StudentDetail extends StudentProfile {
 }
 
 export interface StudentCreatePayload {
-  admission_number: string;
+  admission_number?: string | null;
   full_name: string;
   guardian_name?: string | null;
   date_of_birth?: string | null;
@@ -281,7 +281,7 @@ export interface Batch {
 }
 
 export interface BatchCreatePayload {
-  code: string;
+  code?: string | null;
   name: string;
   course_id: string;
   teacher_id?: string | null;

@@ -92,6 +92,22 @@ describe('StudentsManageComponent', () => {
     expect(text).not.toContain('+ Register student');
   });
 
+  it('opens the registration form in an accessible modal', () => {
+    const fixture = TestBed.createComponent(StudentsManageComponent);
+    fixture.detectChanges();
+
+    const registerButton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((button) => button.textContent?.includes('Register student'));
+    registerButton?.click();
+    fixture.detectChanges();
+
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="dialog"][aria-modal="true"]',
+    );
+    expect(dialog?.textContent).toContain('Register new student');
+  });
+
   it('shows default No data found state when API returns zero students', () => {
     TestBed.overrideProvider(AcademicsService, {
       useValue: {

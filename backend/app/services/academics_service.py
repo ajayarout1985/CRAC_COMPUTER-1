@@ -54,6 +54,7 @@ from app.schemas.student import (
     TeacherProfileUpdate,
     TeacherSummary,
 )
+from app.services.code_generator import next_code
 
 
 def _slugify(value: str) -> str:
@@ -329,13 +330,16 @@ class CourseService:
         db: Session, body: CourseCreate, actor: User
     ) -> CourseManageRead:
         slug = body.slug or _slugify(body.title)
-        if db.scalar(select(Course.id).where(Course.code == body.code)):
+        code = body.code or next_code(
+            db, "CRS", datetime.now(UTC).year, Course.code
+        )
+        if db.scalar(select(Course.id).where(Course.code == code)):
             raise HTTPException(status_code=409, detail="Course code already exists.")
         if db.scalar(select(Course.id).where(Course.slug == slug)):
             raise HTTPException(status_code=409, detail="Course slug already exists.")
 
         course = Course(
-            code=body.code,
+            code=code,
             slug=slug,
             title=body.title,
             category=body.category,
@@ -761,14 +765,17 @@ class StudentService:
     def create_student(
         db: Session, body: StudentProfileCreate, actor: User
     ) -> StudentProfileRead:
+        admission_number = body.admission_number or next_code(
+            db, "ADM", datetime.now(UTC).year, StudentProfile.admission_number
+        )
         if db.scalar(
             select(StudentProfile.id).where(
-                StudentProfile.admission_number == body.admission_number
+                StudentProfile.admission_number == admission_number
             )
         ):
             raise HTTPException(
                 status_code=409,
-                detail=f"Admission number '{body.admission_number}' already exists.",
+                detail=f"Admission number '{admission_number}' already exists.",
             )
 
         _ensure_user_link_available(db, body.user_id, StudentProfile)
@@ -804,7 +811,7 @@ class StudentService:
 
         student = StudentProfile(
             user_id=body.user_id,
-            admission_number=body.admission_number,
+            admission_number=admission_number,
             full_name=body.full_name,
             guardian_name=body.guardian_name,
             date_of_birth=body.date_of_birth,
@@ -1098,9 +1105,12 @@ class TeacherService:
     def create_teacher(
         db: Session, body: TeacherProfileCreate, actor: User
     ) -> TeacherProfileRead:
-        if body.employee_code and db.scalar(
+        employee_code = body.employee_code or next_code(
+            db, "TCH", datetime.now(UTC).year, TeacherProfile.employee_code
+        )
+        if db.scalar(
             select(TeacherProfile.id).where(
-                TeacherProfile.employee_code == body.employee_code
+                TeacherProfile.employee_code == employee_code
             )
         ):
             raise HTTPException(
@@ -1109,7 +1119,7 @@ class TeacherService:
         _ensure_user_link_available(db, body.user_id, TeacherProfile)
         teacher = TeacherProfile(
             user_id=body.user_id,
-            employee_code=body.employee_code,
+            employee_code=employee_code,
             full_name=body.full_name,
             phone=body.phone,
             alternate_phone=body.alternate_phone,
@@ -1122,16 +1132,23 @@ class TeacherService:
             notes=body.notes,
         )
         db.add(teacher)
-        db.flush()
-        _audit(
-            db,
-            actor,
-            "teacher.created",
-            "teacher",
-            teacher.id,
-            f"Teacher created: {teacher.full_name}",
-        )
-        db.commit()
+        try:
+            db.flush()
+            _audit(
+                db,
+                actor,
+                "teacher.created",
+                "teacher",
+                teacher.id,
+                f"Teacher created: {teacher.full_name}",
+            )
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="Teacher could not be created due to a duplicate employee code or linked user.",
+            ) from exc
         db.refresh(teacher)
         return _teacher_to_read(teacher, 0)
 
@@ -1331,9 +1348,12 @@ class StaffService:
     def create_staff(
         db: Session, body: StaffProfileCreate, actor: User
     ) -> StaffProfileRead:
-        if body.employee_code and db.scalar(
+        employee_code = body.employee_code or next_code(
+            db, "STF", datetime.now(UTC).year, StaffProfile.employee_code
+        )
+        if db.scalar(
             select(StaffProfile.id).where(
-                StaffProfile.employee_code == body.employee_code
+                StaffProfile.employee_code == employee_code
             )
         ):
             raise HTTPException(
@@ -1342,7 +1362,7 @@ class StaffService:
         _ensure_user_link_available(db, body.user_id, StaffProfile)
         staff = StaffProfile(
             user_id=body.user_id,
-            employee_code=body.employee_code,
+            employee_code=employee_code,
             full_name=body.full_name,
             phone=body.phone,
             email=str(body.email).lower() if body.email else None,
@@ -1354,16 +1374,23 @@ class StaffService:
             notes=body.notes,
         )
         db.add(staff)
-        db.flush()
-        _audit(
-            db,
-            actor,
-            "staff.created",
-            "staff",
-            staff.id,
-            f"Staff created: {staff.full_name}",
-        )
-        db.commit()
+        try:
+            db.flush()
+            _audit(
+                db,
+                actor,
+                "staff.created",
+                "staff",
+                staff.id,
+                f"Staff created: {staff.full_name}",
+            )
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="Staff profile could not be created due to a duplicate employee code or linked user.",
+            ) from exc
         db.refresh(staff)
         return StaffProfileRead.model_validate(staff)
 
@@ -1597,11 +1624,14 @@ class BatchService:
                     status_code=409,
                     detail="Cannot assign an archived teacher to a batch.",
                 )
-        if db.scalar(select(Batch.id).where(Batch.code == body.code)):
+        code = body.code or next_code(
+            db, "BAT", datetime.now(UTC).year, Batch.code
+        )
+        if db.scalar(select(Batch.id).where(Batch.code == code)):
             raise HTTPException(status_code=409, detail="Batch code already exists.")
 
         batch = Batch(
-            code=body.code,
+            code=code,
             name=body.name,
             course_id=body.course_id,
             teacher_id=body.teacher_id,
@@ -1613,16 +1643,23 @@ class BatchService:
             status=body.status,
         )
         db.add(batch)
-        db.flush()
-        _audit(
-            db,
-            actor,
-            "batch.created",
-            "batch",
-            batch.id,
-            f"Batch created: {batch.code} - {batch.name}",
-        )
-        db.commit()
+        try:
+            db.flush()
+            _audit(
+                db,
+                actor,
+                "batch.created",
+                "batch",
+                batch.id,
+                f"Batch created: {batch.code} - {batch.name}",
+            )
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="Batch could not be created due to a duplicate code.",
+            ) from exc
         return BatchService.get_batch(db, batch.id, actor)
 
     @staticmethod

@@ -70,7 +70,7 @@ import {
       </div>
 
       @if (showPlanForm) {
-        <section class="panel" aria-labelledby="plan-form-title">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="plan-form-title">
           <h2 id="plan-form-title">Create Enrolment Fee Plan</h2>
           @if (formError) {
             <p class="notice error" role="alert">{{ formError }}</p>
@@ -115,7 +115,7 @@ import {
       }
 
       @if (paymentPlan; as p) {
-        <section class="panel" aria-labelledby="pay-form-title">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="pay-form-title">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
             <h2 id="pay-form-title" style="margin:0;">Record Payment — {{ p.admission_number }} ({{ p.batch_code }})</h2>
             <button type="button" class="btn btn-sm" (click)="paymentPlan = null">Close</button>
@@ -162,7 +162,7 @@ import {
       }
 
       @if (adjustPayment; as ap) {
-        <section class="panel" aria-labelledby="adj-form-title">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="adj-form-title">
           <h2 id="adj-form-title">Post Reversal / Refund for {{ ap.payment_number }}</h2>
           <p class="subtitle">Net reversible amount: <strong>{{ ap.currency }} {{ ap.net_amount }}</strong></p>
           @if (formError) {
@@ -579,7 +579,14 @@ export class FeesManageComponent implements OnInit {
   }
 
   submitPayment(): void {
-    if (!this.paymentPlan || this.paymentForm.invalid || this.saving) return;
+    this.paymentForm.markAllAsTouched();
+    if (!this.paymentPlan || this.paymentForm.invalid || this.saving) {
+      if (this.paymentForm.invalid) {
+        this.formError = 'Complete all required payment fields.';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
     this.saving = true;
     this.formError = '';
     const v = this.paymentForm.getRawValue();
@@ -627,7 +634,14 @@ export class FeesManageComponent implements OnInit {
   }
 
   submitAdjustment(): void {
-    if (!this.adjustPayment || this.adjForm.invalid || this.saving) return;
+    this.adjForm.markAllAsTouched();
+    if (!this.adjustPayment || this.adjForm.invalid || this.saving) {
+      if (this.adjForm.invalid) {
+        this.formError = 'Complete all required adjustment fields.';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
     this.saving = true;
     this.formError = '';
     const v = this.adjForm.getRawValue();

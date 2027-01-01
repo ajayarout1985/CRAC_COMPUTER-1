@@ -75,7 +75,7 @@ interface GradingRow {
         </form>
 
         @if (showSessionForm) {
-          <section class="panel">
+          <section class="panel entry-modal" role="dialog" aria-modal="true" aria-label="Create attendance session">
             <h2>Create Attendance Session</h2>
             @if (formError) {
               <p class="notice error" role="alert">{{ formError }}</p>
@@ -126,11 +126,14 @@ interface GradingRow {
         }
 
         @if (activeSession; as s) {
-          <section class="panel">
+          <section class="panel entry-modal" role="dialog" aria-modal="true" aria-label="Edit attendance session">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
               <h2 style="margin:0;">{{ s.batch_code }} — {{ s.session_date }} {{ s.topic ? '(' + s.topic + ')' : '' }}</h2>
               <button type="button" class="btn btn-sm" (click)="activeSession = null">Close</button>
             </div>
+            @if (formError) {
+              <p class="notice error" role="alert">{{ formError }}</p>
+            }
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Student</th><th>Status</th><th>Remarks</th></tr></thead>
@@ -185,7 +188,7 @@ interface GradingRow {
         }
       } @else {
         @if (showAssessmentForm) {
-          <section class="panel">
+          <section class="panel entry-modal" role="dialog" aria-modal="true" aria-label="Create assessment">
             <h2>Create Assessment</h2>
             @if (formError) {
               <p class="notice error" role="alert">{{ formError }}</p>
@@ -230,11 +233,14 @@ interface GradingRow {
         }
 
         @if (activeAssessment; as a) {
-          <section class="panel">
+          <section class="panel entry-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Grade assessment: ' + a.title">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
               <h2 style="margin:0;">{{ a.title }} ({{ a.batch_code }}) — Max {{ a.max_marks }}</h2>
               <button type="button" class="btn btn-sm" (click)="activeAssessment = null">Close</button>
             </div>
+            @if (formError) {
+              <p class="notice error" role="alert">{{ formError }}</p>
+            }
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Student</th><th>Status</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr></thead>
@@ -427,8 +433,16 @@ export class AttendanceManageComponent implements OnInit {
   }
 
   saveNewSession(): void {
-    if (this.sessionForm.invalid || this.saving) return;
+    this.sessionForm.markAllAsTouched();
+    if (this.sessionForm.invalid || this.saving) {
+      if (this.sessionForm.invalid) {
+        this.formError = 'Complete the required attendance session fields.';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
     this.saving = true;
+    this.formError = '';
     const v = this.sessionForm.getRawValue();
     this.attendance
       .createSession({
@@ -487,6 +501,7 @@ export class AttendanceManageComponent implements OnInit {
   saveSessionUpdates(): void {
     if (!this.activeSession || this.saving) return;
     this.saving = true;
+    this.formError = '';
     this.attendance
       .upsertRecords(
         this.activeSession.id,
@@ -505,7 +520,8 @@ export class AttendanceManageComponent implements OnInit {
         },
         error: (err) => {
           this.saving = false;
-          this.notify(extractApiError(err, 'Unable to update attendance.'), true);
+          this.formError = extractApiError(err, 'Unable to update attendance.');
+          this.cdr.markForCheck();
         },
       });
   }
@@ -518,8 +534,16 @@ export class AttendanceManageComponent implements OnInit {
   }
 
   saveNewAssessment(): void {
-    if (this.assessmentForm.invalid || this.saving) return;
+    this.assessmentForm.markAllAsTouched();
+    if (this.assessmentForm.invalid || this.saving) {
+      if (this.assessmentForm.invalid) {
+        this.formError = 'Complete the required assessment fields.';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
     this.saving = true;
+    this.formError = '';
     const v = this.assessmentForm.getRawValue();
     this.attendance
       .createAssessment({
@@ -590,9 +614,11 @@ export class AttendanceManageComponent implements OnInit {
       }));
     if (payload.length === 0) {
       this.saving = false;
-      this.notify('Enter marks for at least one student.', true);
+      this.formError = 'Enter marks for at least one student.';
+      this.cdr.markForCheck();
       return;
     }
+    this.formError = '';
     this.attendance.upsertResults(this.activeAssessment.id, payload).subscribe({
       next: () => {
         this.saving = false;
@@ -602,7 +628,8 @@ export class AttendanceManageComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.notify(extractApiError(err, 'Unable to save results.'), true);
+        this.formError = extractApiError(err, 'Unable to save results.');
+        this.cdr.markForCheck();
       },
     });
   }

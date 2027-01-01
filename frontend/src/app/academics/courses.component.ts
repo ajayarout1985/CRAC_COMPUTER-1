@@ -63,7 +63,7 @@ import { PaginationComponent } from './pagination.component';
       </form>
 
       @if (showForm) {
-        <section class="panel" aria-labelledby="course-form-heading">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="course-form-heading">
           <h2 id="course-form-heading">{{ editingId ? 'Edit course' : 'Create course' }}</h2>
           @if (formError) {
             <p class="notice error" role="alert">{{ formError }}</p>
@@ -71,8 +71,8 @@ import { PaginationComponent } from './pagination.component';
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="form-grid">
               <label>
-                Course code *
-                <input formControlName="code" placeholder="e.g. DCA-101" />
+                Course code
+                <input formControlName="code" placeholder="Generated automatically on save" readonly />
               </label>
               <label>
                 Title *
@@ -262,7 +262,7 @@ export class CoursesManageComponent implements OnInit {
   });
 
   readonly form = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(32)]],
+    code: [''],
     slug: [''],
     title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(160)]],
     category: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
@@ -423,7 +423,7 @@ export class CoursesManageComponent implements OnInit {
       sort_order: idx,
     }));
     const payload = {
-      code: v.code.trim(),
+      code: v.code.trim() || null,
       slug: v.slug.trim() || null,
       title: v.title.trim(),
       category: v.category.trim(),

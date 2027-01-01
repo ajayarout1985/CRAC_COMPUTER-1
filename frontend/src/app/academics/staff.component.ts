@@ -56,14 +56,14 @@ import { PaginationComponent } from './pagination.component';
       </form>
 
       @if (showForm) {
-        <section class="panel" aria-labelledby="staff-form-heading">
+        <section class="panel entry-modal" role="dialog" aria-modal="true" aria-labelledby="staff-form-heading">
           <h2 id="staff-form-heading">{{ editingId ? 'Edit staff member' : 'Add staff member' }}</h2>
           @if (formError) {
             <p class="notice error" role="alert">{{ formError }}</p>
           }
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="form-grid">
-              <label>Employee code<input formControlName="employee_code" placeholder="e.g. STF-001" /></label>
+              <label>Employee code<input formControlName="employee_code" placeholder="Generated automatically on save" readonly /></label>
               <label>Full name *<input formControlName="full_name" /></label>
               <label>Phone *<input type="tel" formControlName="phone" /></label>
               <label>Email<input type="email" formControlName="email" /></label>

@@ -76,7 +76,7 @@ import {
         </form>
 
         @if (showCertForm) {
-          <section class="panel">
+          <section class="panel entry-modal" role="dialog" aria-modal="true" aria-label="Prepare or issue certificate">
             <h2>Prepare / Issue Certificate</h2>
             @if (formError) {
               <p class="notice error" role="alert">{{ formError }}</p>
@@ -191,8 +191,11 @@ import {
         }
       } @else {
         @if (showTemplateForm && isSuperAdmin) {
-          <section class="panel">
+          <section class="panel entry-modal" role="dialog" aria-modal="true" [attr.aria-label]="editingTemplateId ? 'Edit certificate template' : 'Create certificate template'">
             <h2>{{ editingTemplateId ? 'Edit template' : 'Create template' }}</h2>
+            @if (formError) {
+              <p class="notice error" role="alert">{{ formError }}</p>
+            }
             <form [formGroup]="templateForm" (ngSubmit)="saveTemplate()">
               <div class="form-grid">
                 <label>Template name *<input formControlName="name" /></label>
@@ -408,7 +411,14 @@ export class CertificatesManageComponent implements OnInit {
   }
 
   submitCert(issueImmediately: boolean): void {
-    if (this.certForm.invalid || this.saving) return;
+    this.certForm.markAllAsTouched();
+    if (this.certForm.invalid || this.saving) {
+      if (this.certForm.invalid) {
+        this.formError = 'Select a student and course, then complete the required certificate fields.';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
     this.saving = true;
     this.formError = '';
     this.certs.createCertificate(this.certPayload(issueImmediately)).subscribe({
@@ -486,6 +496,7 @@ export class CertificatesManageComponent implements OnInit {
 
   openCreateTemplate(): void {
     this.editingTemplateId = null;
+    this.formError = '';
     this.templateForm.reset({
       name: '',
       title_text: 'CERTIFICATE OF COMPLETION',
@@ -502,6 +513,7 @@ export class CertificatesManageComponent implements OnInit {
 
   editTemplate(t: CertificateTemplate): void {
     this.editingTemplateId = t.id;
+    this.formError = '';
     this.templateForm.reset({
       name: t.name,
       title_text: t.title_text,
@@ -516,8 +528,16 @@ export class CertificatesManageComponent implements OnInit {
   }
 
   saveTemplate(): void {
-    if (this.templateForm.invalid || this.saving) return;
+    this.templateForm.markAllAsTouched();
+    if (this.templateForm.invalid || this.saving) {
+      if (this.templateForm.invalid) {
+        this.formError = 'Complete the required certificate template fields.';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
     this.saving = true;
+    this.formError = '';
     const v = this.templateForm.getRawValue();
     const payload = {
       name: v.name.trim(),
@@ -541,7 +561,8 @@ export class CertificatesManageComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.notify(extractApiError(err, 'Unable to save template.'), true);
+        this.formError = extractApiError(err, 'Unable to save template.');
+        this.cdr.markForCheck();
       },
     });
   }
