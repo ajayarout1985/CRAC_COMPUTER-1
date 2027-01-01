@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
 from app.core.security import hash_password
@@ -363,6 +364,45 @@ async def test_student_unique_admission_duplicate_check_and_override(
     with sessions() as db:
         actions = [a.action for a in db.query(AuditLog).all()]
         assert "student.duplicate_override" in actions
+
+
+@pytest.mark.anyio
+async def test_student_self_profile_links_unique_matching_email(auth_context) -> None:
+    app, sessions = auth_context
+    admin = _seed_user(sessions, Role.ADMIN)
+    student_user = _seed_user(sessions, Role.STUDENT, "prajna@gmail.com")
+
+    async with _client(app) as client:
+        admin_token = await _login(client, admin)
+        student_payload = _student_payload(
+            "ADM-LINK-001",
+            "Prajna Das",
+            "9876543210",
+            email="Prajna@gmail.com",
+        )
+        student_payload.pop("user_id", None)
+        created = await client.post(
+            f"{BASE}/students",
+            json=student_payload,
+            headers=_headers(admin_token),
+        )
+        assert created.status_code == 201
+        assert created.json()["user_id"] is None
+
+        student_token = await _login(client, student_user)
+        profile = await client.get(
+            f"{BASE}/students/me", headers=_headers(student_token)
+        )
+        assert profile.status_code == 200
+        assert profile.json()["id"] == created.json()["id"]
+        assert profile.json()["user_id"] == str(student_user.id)
+
+    with sessions() as db:
+        audit = db.scalar(
+            select(AuditLog).where(AuditLog.action == "student.account_auto_linked")
+        )
+        assert audit is not None
+        assert str(audit.entity_id) == created.json()["id"]
 
 
 @pytest.mark.anyio

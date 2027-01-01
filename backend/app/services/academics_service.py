@@ -513,6 +513,63 @@ class CourseService:
 
 class StudentService:
     @staticmethod
+    def _profile_for_account(db: Session, actor: User) -> StudentProfile | None:
+        student = db.scalar(
+            select(StudentProfile).where(StudentProfile.user_id == actor.id)
+        )
+        if student is not None:
+            return student
+
+        email = actor.email.strip().lower()
+        if not email:
+            return None
+        matches = list(
+            db.scalars(
+                select(StudentProfile)
+                .where(func.lower(func.trim(StudentProfile.email)) == email)
+                .limit(2)
+            )
+        )
+        if not matches:
+            return None
+        if len(matches) > 1:
+            raise HTTPException(
+                status_code=409,
+                detail="Multiple student profiles match this account email. Contact an administrator to link the correct profile.",
+            )
+
+        student = matches[0]
+        if student.user_id is not None and student.user_id != actor.id:
+            raise HTTPException(
+                status_code=409,
+                detail="The matching student profile is linked to another account. Contact an administrator.",
+            )
+        if student.user_id is None:
+            student.user_id = actor.id
+            _audit(
+                db,
+                actor,
+                "student.account_auto_linked",
+                "student",
+                student.id,
+                "Student profile linked to authenticated account by matching email.",
+            )
+            try:
+                db.commit()
+            except IntegrityError as exc:
+                db.rollback()
+                linked = db.scalar(
+                    select(StudentProfile).where(StudentProfile.user_id == actor.id)
+                )
+                if linked is not None:
+                    return linked
+                raise HTTPException(
+                    status_code=409,
+                    detail="The student profile could not be linked automatically. Contact an administrator.",
+                ) from exc
+        return student
+
+    @staticmethod
     def find_duplicates(
         db: Session,
         full_name: str,
@@ -704,9 +761,7 @@ class StudentService:
 
     @staticmethod
     def get_my_profile(db: Session, actor: User) -> StudentProfileDetail:
-        student = db.scalar(
-            select(StudentProfile).where(StudentProfile.user_id == actor.id)
-        )
+        student = StudentService._profile_for_account(db, actor)
         if student is None:
             raise HTTPException(
                 status_code=404, detail="No student profile is linked to this account."
@@ -717,9 +772,7 @@ class StudentService:
     def update_my_contact(
         db: Session, actor: User, body: StudentSelfContactUpdate
     ) -> StudentProfileDetail:
-        student = db.scalar(
-            select(StudentProfile).where(StudentProfile.user_id == actor.id)
-        )
+        student = StudentService._profile_for_account(db, actor)
         if student is None:
             raise HTTPException(
                 status_code=404, detail="No student profile is linked to this account."
