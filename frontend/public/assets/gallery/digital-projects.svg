@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Digital projects</title>
+  <desc id="desc">Illustration of a colorful creative digital workspace.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#462b91"/><stop offset="1" stop-color="#176fc2"/></linearGradient><linearGradient id="screen" x2="1" y2="1"><stop stop-color="#22c6bc"/><stop offset="1" stop-color="#7e6bf1"/></linearGradient></defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <circle cx="1030" cy="600" r="250" fill="#ffd21f" opacity=".14"/>
+  <path d="M0 570q290-82 600 0t600-6v196H0z" fill="#14245d"/>
+  <rect x="115" y="535" width="970" height="33" rx="16" fill="#f2c579"/>
+  <path d="M235 565h40v165h-40zm690 0h40v165h-40z" fill="#ba8558"/>
+  <rect x="355" y="150" width="505" height="350" rx="27" fill="#edf3ff"/>
+  <rect x="377" y="173" width="461" height="295" rx="15" fill="url(#screen)"/>
+  <circle cx="607" cy="482" r="6" fill="#a5b4ce"/>
+  <rect x="415" y="206" width="163" height="226" rx="12" fill="#fcfcff" opacity=".96"/>
+  <rect x="435" y="230" width="110" height="12" rx="6" fill="#452f91"/>
+  <rect x="435" y="262" width="121" height="70" rx="8" fill="#ffd21f"/>
+  <rect x="435" y="348" width="90" height="8" rx="4" fill="#8d9ab4"/><rect x="435" y="367" width="104" height="8" rx="4" fill="#b2bfd2"/><rect x="435" y="386" width="72" height="8" rx="4" fill="#b2bfd2"/>
+  <path d="M604 233h190v15H604zm0 37h143v10H604zm0 25h171v10H604z" fill="#fff" opacity=".88"/>
+  <rect x="604" y="337" width="74" height="73" rx="12" fill="#ffca05"/><rect x="691" y="337" width="103" height="73" rx="12" fill="#f47e91"/>
+  <rect x="882" y="392" width="145" height="109" rx="16" fill="#fff"/>
+  <path d="M907 425h94m-94 22h68m-68 22h80" stroke="#c1cde0" stroke-width="8" stroke-linecap="round"/>
+  <path d="M246 315l51 51-51 51-51-51z" fill="#ffd21f"/><circle cx="967" cy="200" r="33" fill="#66e0c3"/>
+  <text x="80" y="109" fill="#fff" font-family="Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="3">MAKE IDEAS REAL</text>
+</svg>

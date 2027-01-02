@@ -14,6 +14,7 @@ import { ContactComponent } from './public-site/contact.component';
 import { CourseDetailComponent } from './public-site/course-detail.component';
 import { CoursesComponent } from './public-site/courses.component';
 import { HomeComponent } from './public-site/home.component';
+import { GalleryComponent } from './public-site/gallery.component';
 import { InternshipsComponent } from './public-site/internships.component';
 import { PrivacyComponent } from './public-site/privacy.component';
 import { PublicShellComponent } from './public-site/public-shell.component';
@@ -26,6 +27,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: HomeComponent },
       { path: 'about', component: AboutComponent },
+      { path: 'gallery', component: GalleryComponent },
       { path: 'courses/:slug', component: CourseDetailComponent },
       { path: 'courses', component: CoursesComponent },
       { path: 'internships', component: InternshipsComponent },

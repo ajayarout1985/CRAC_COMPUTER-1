@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Computer learning</title>
+  <desc id="desc">Illustration of a student learning at a desktop computer.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#092b70"/><stop offset="1" stop-color="#2388d7"/></linearGradient>
+    <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#78e4ee"/><stop offset="1" stop-color="#4c75ef"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <circle cx="1010" cy="145" r="205" fill="#ffd21f" opacity=".14"/>
+  <circle cx="150" cy="670" r="260" fill="#64d8d0" opacity=".12"/>
+  <path d="M0 595Q280 525 575 590t625-3v173H0z" fill="#082256"/>
+  <rect x="110" y="524" width="980" height="32" rx="16" fill="#edb86c"/>
+  <path d="M258 555h42v175h-42zm644 0h42v175h-42z" fill="#bb814d"/>
+  <rect x="690" y="192" width="330" height="245" rx="24" fill="#f3f7ff"/>
+  <rect x="710" y="212" width="290" height="202" rx="13" fill="url(#screen)"/>
+  <path d="M758 275h125v13H758zm0 35h205v10H758zm0 29h164v10H758z" fill="#fff" opacity=".88"/>
+  <path d="M810 438h92l24 72H786z" fill="#d8e0f0"/>
+  <rect x="756" y="505" width="200" height="18" rx="9" fill="#c6d1e5"/>
+  <path d="M365 270q85-98 169 0v177H365z" fill="#ffca05"/>
+  <circle cx="449" cy="235" r="65" fill="#f2bd98"/>
+  <path d="M385 226q8-78 78-64 45 8 50 58-26-26-57-23-35 2-71 29" fill="#263767"/>
+  <path d="M407 304q42 48 85 0l38 49-31 147H382l-21-146z" fill="#f8fbff"/>
+  <path d="M400 350l-67 130 26 15 83-103m55-39 70 106-22 19-93-75" fill="none" stroke="#f2bd98" stroke-width="26" stroke-linecap="round"/>
+  <rect x="60" y="64" width="334" height="72" rx="36" fill="#fff" opacity=".12"/>
+  <text x="94" y="111" fill="#fff" font-family="Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="3">LEARN BY DOING</text>
+</svg>

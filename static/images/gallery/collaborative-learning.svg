@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Learning together</title>
+  <desc id="desc">Illustration of students collaborating around a computer project.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f8d76c"/><stop offset="1" stop-color="#f08a72"/></linearGradient></defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <circle cx="1030" cy="115" r="155" fill="#fff" opacity=".2"/>
+  <path d="M0 595q290-74 600 0t600 0v165H0z" fill="#14376e"/>
+  <rect x="120" y="540" width="960" height="28" rx="14" fill="#b7794d"/>
+  <path d="M245 564h38v166h-38zm674 0h38v166h-38z" fill="#875637"/>
+  <rect x="450" y="267" width="300" height="211" rx="18" fill="#f9fbff"/>
+  <rect x="468" y="285" width="264" height="168" rx="10" fill="#183c84"/>
+  <rect x="490" y="309" width="99" height="12" rx="6" fill="#ffd21f"/>
+  <rect x="490" y="339" width="211" height="8" rx="4" fill="#8ad9ef"/>
+  <rect x="490" y="361" width="170" height="8" rx="4" fill="#80b4f2"/>
+  <rect x="490" y="383" width="187" height="8" rx="4" fill="#b99bf4"/>
+  <path d="M566 478h68l20 58H546z" fill="#e1e9f7"/><rect x="527" y="532" width="146" height="13" rx="7" fill="#c6d3e9"/>
+  <circle cx="350" cy="310" r="55" fill="#8f583e"/><path d="M300 298q6-75 72-57 39 10 34 56-46-29-106 1" fill="#202c51"/>
+  <path d="M295 370q55-43 110 0l37 165H264z" fill="#39b9ad"/>
+  <path d="M395 405l75 45m-117-13-41 87" stroke="#8f583e" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="850" cy="310" r="55" fill="#d69570"/><path d="M797 300q10-70 74-56 34 9 35 45-52-15-109 11" fill="#372b55"/>
+  <path d="M795 370q55-43 110 0l38 165H761z" fill="#8655d8"/>
+  <path d="M805 407l-72 43m117-13 40 87" stroke="#d69570" stroke-width="24" stroke-linecap="round"/>
+  <text x="80" y="118" fill="#14376e" font-family="Arial,sans-serif" font-size="32" font-weight="700" letter-spacing="3">BETTER TOGETHER</text>
+</svg>

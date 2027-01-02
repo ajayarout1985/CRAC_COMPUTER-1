@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Learning milestone</title>
+  <desc id="desc">Illustration celebrating progress in a digital skills course.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#51359a"/><stop offset="1" stop-color="#d65e8c"/></linearGradient></defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <circle cx="1030" cy="140" r="180" fill="#ffd21f" opacity=".22"/>
+  <circle cx="140" cy="620" r="190" fill="#50dcc2" opacity=".15"/>
+  <path d="M0 610q310-80 630 0t570-5v155H0z" fill="#211e60"/>
+  <rect x="130" y="550" width="940" height="28" rx="14" fill="#d4a36f"/>
+  <path d="M245 576h38v154h-38zm680 0h38v154h-38z" fill="#9e704d"/>
+  <rect x="680" y="203" width="340" height="282" rx="23" fill="#fff"/>
+  <rect x="702" y="224" width="296" height="238" rx="13" fill="#f1f5ff"/>
+  <path d="M760 282h178v12H760zm0 29h132v9H760z" fill="#7888a7"/>
+  <circle cx="850" cy="378" r="48" fill="#ffd21f"/><path d="m827 378 16 16 32-37" fill="none" stroke="#17396d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M800 485h100l24 58H776z" fill="#d9e2f1"/><rect x="745" y="538" width="210" height="15" rx="7" fill="#c5d1e5"/>
+  <circle cx="417" cy="308" r="63" fill="#d89a74"/><path d="M358 298q8-75 78-59 37 10 41 59-51-31-119 0" fill="#2c2853"/>
+  <path d="M353 388q64-50 128 0l37 163H316z" fill="#ffd21f"/>
+  <path d="m345 432-77 43m216-43 51 24" stroke="#d89a74" stroke-width="24" stroke-linecap="round"/>
+  <path d="m558 205 18 33 37 5-27 26 7 37-35-18-33 18 6-37-27-26 37-5z" fill="#fff" opacity=".94"/>
+  <path d="m1080 353 12 22 25 4-18 18 4 25-23-12-22 12 4-25-18-18 25-4z" fill="#ffd21f"/>
+  <text x="78" y="112" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="3">EVERY SKILL IS A MILESTONE</text>
+</svg>

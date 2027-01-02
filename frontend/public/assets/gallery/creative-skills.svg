@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Creative computer skills</title>
+  <desc id="desc">Illustration of a student practicing creative design skills on a computer.</desc>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e7f2ff"/><stop offset="1" stop-color="#c5e7ee"/></linearGradient></defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <circle cx="1010" cy="142" r="170" fill="#ffca05" opacity=".45"/>
+  <path d="M0 600q310-70 620 0t580-4v164H0z" fill="#16547b"/>
+  <rect x="105" y="539" width="990" height="31" rx="15" fill="#bd835a"/>
+  <path d="M230 567h42v163h-42zm700 0h42v163h-42z" fill="#865b42"/>
+  <rect x="580" y="189" width="355" height="270" rx="22" fill="#f8fbff"/>
+  <rect x="599" y="208" width="317" height="222" rx="12" fill="#343a82"/>
+  <rect x="620" y="230" width="128" height="178" rx="9" fill="#fff"/>
+  <rect x="638" y="250" width="92" height="55" rx="7" fill="#ffca05"/>
+  <circle cx="685" cy="276" r="16" fill="#f1837b"/>
+  <rect x="638" y="321" width="84" height="7" rx="3" fill="#a9b5cb"/><rect x="638" y="339" width="68" height="7" rx="3" fill="#a9b5cb"/>
+  <path d="M776 240h112v12H776zm0 29h92v8h-92zm0 25h112v8H776z" fill="#b2d8ff"/>
+  <path d="M703 459h106l23 67H680z" fill="#d9e3f2"/><rect x="654" y="520" width="204" height="17" rx="8" fill="#c3d0e5"/>
+  <circle cx="390" cy="311" r="61" fill="#a9694d"/><path d="M332 296q6-76 78-59 35 9 40 53-47-21-118 6" fill="#252547"/>
+  <path d="M329 384q61-49 122 0l38 153H289z" fill="#9959c6"/>
+  <path d="M442 420l97-22m-115 53-52 62" stroke="#a9694d" stroke-width="24" stroke-linecap="round"/>
+  <path d="M1002 380l27-45 29 45-29 44z" fill="#f17e81"/><circle cx="1018" cy="286" r="17" fill="#55cbb2"/>
+  <text x="78" y="108" fill="#12396b" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="3">EXPLORE YOUR CREATIVITY</text>
+</svg>

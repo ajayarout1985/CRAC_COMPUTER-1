@@ -38,10 +38,9 @@
         <a routerLink="/courses" routerLinkActive="active" (click)="closeMenu()">Courses</a>
         <a routerLink="/internships" routerLinkActive="active" (click)="closeMenu()">Internship</a>
         <a routerLink="/admissions" routerLinkActive="active" (click)="closeMenu()">Admission</a>
-        <a routerLink="/" fragment="gallery" (click)="closeMenu()">Gallery</a>
+        <a routerLink="/gallery" routerLinkActive="active" (click)="closeMenu()">Gallery</a>
         <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact</a>
-        <a class="nav-login" routerLink="/login" (click)="closeMenu()">Student login</a>
-        <a class="button button-small nav-staff" routerLink="/login" (click)="closeMenu()">Staff login</a>
+        <a class="button button-small nav-staff" routerLink="/login" aria-label="Student and staff login" (click)="closeMenu()">Login</a>
       </nav>
     </div>
   </header>
